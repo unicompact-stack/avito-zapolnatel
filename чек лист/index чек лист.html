@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>СмыслоКод — Инструкции 1-7</title>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --surface2: #1a1a28;
+      --accent: #ff4d6d;
+      --accent2: #c9184a;
+      --blue: #4361ee;
+      --green: #06d6a0;
+      --yellow: #ffd166;
+      --purple: #7b2ff7;
+      --text: #e8e8f0;
+      --text2: #8888a0;
+      --radius: 14px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', 'SF Pro', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 0 16px;
+    }
+
+    /* === HERO === */
+    .hero {
+      text-align: center;
+      padding: 50px 20px 30px;
+      max-width: 750px;
+      margin: 0 auto;
+    }
+    .hero h1 {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 10px;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p { color: var(--text2); font-size: 1.05rem; max-width: 550px; margin: 0 auto; }
+
+    /* === PROGRESS === */
+    .progress-wrap {
+      max-width: 700px;
+      margin: 30px auto 50px;
+      text-align: center;
+    }
+    .progress-text { font-size: 0.9rem; color: var(--text2); margin-bottom: 8px; }
+    .progress-text strong { color: var(--text); }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface2);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--purple), var(--blue));
+      border-radius: 5px;
+      transition: width 0.5s ease;
+    }
+
+    /* === INSTRUCTION CARD === */
+    .instructions {
+      max-width: 860px;
+      margin: 0 auto 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .inst-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,0.05);
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .inst-card:hover { border-color: rgba(255,255,255,0.12); }
+
+    .inst-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 24px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .inst-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .inst-card:nth-child(1) .inst-num { background: rgba(255,77,109,0.15); color: var(--accent); }
+    .inst-card:nth-child(2) .inst-num { background: rgba(67,97,238,0.15); color: var(--blue); }
+    .inst-card:nth-child(3) .inst-num { background: rgba(6,214,160,0.15); color: var(--green); }
+    .inst-card:nth-child(4) .inst-num { background: rgba(255,209,102,0.15); color: var(--yellow); }
+    .inst-card:nth-child(5) .inst-num { background: rgba(123,47,247,0.15); color: var(--purple); }
+    .inst-card:nth-child(6) .inst-num { background: rgba(255,77,109,0.15); color: var(--accent); }
+    .inst-card:nth-child(7) .inst-num { background: rgba(67,97,238,0.15); color: var(--blue); }
+
+    .inst-info { flex: 1; }
+    .inst-title { font-size: 1.1rem; font-weight: 700; }
+    .inst-subtitle { font-size: 0.85rem; color: var(--text2); margin-top: 2px; }
+
+    .inst-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .badge-done { background: rgba(6,214,160,0.15); color: var(--green); }
+    .badge-todo { background: rgba(255,209,102,0.15); color: var(--yellow); }
+    .badge-active { background: rgba(255,77,109,0.15); color: var(--accent); }
+
+    .inst-toggle {
+      font-size: 1.2rem;
+      color: var(--text2);
+      transition: transform 0.2s;
+    }
+    .inst-card.open .inst-toggle { transform: rotate(180deg); }
+
+    .inst-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
+    .inst-card.open .inst-body {
+      max-height: 2000px;
+    }
+
+    .inst-content {
+      padding: 0 24px 24px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    /* === WHY BOX === */
+    .why-box {
+      background: rgba(255,255,255,0.03);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 16px 0;
+      border-left: 3px solid var(--accent);
+      font-size: 0.9rem;
+      color: var(--text2);
+    }
+    .why-box strong { color: var(--text); }
+
+    /* === STEPS === */
+    .step-list {
+      list-style: none;
+      margin: 12px 0;
+    }
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .step-item:last-child { border-bottom: none; }
+
+    .step-check {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--text2);
+      border-radius: 6px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s;
+    }
+    .step-check:checked {
+      background: var(--green);
+      border-color: var(--green);
+    }
+    .step-check:checked::after {
+      content: '✓';
+      position: absolute;
+      top: -1px;
+      left: 3px;
+      font-size: 13px;
+      color: #fff;
+      font-weight: 700;
+    }
+    .step-item.done .step-text { text-decoration: line-through; opacity: 0.5; }
+
+    .step-text { font-size: 0.92rem; }
+    .step-desc { font-size: 0.8rem; color: var(--text2); margin-top: 2px; }
+
+    .step-time {
+      font-size: 0.75rem;
+      color: var(--text2);
+      background: rgba(255,255,255,0.05);
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    /* === RESULT BOX === */
+    .result-box {
+      background: rgba(6,214,160,0.08);
+      border: 1px solid rgba(6,214,160,0.2);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 16px;
+      font-size: 0.85rem;
+    }
+    .result-box h4 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--green);
+      margin-bottom: 6px;
+    }
+    .result-box ul {
+      list-style: none;
+      padding: 0;
+    }
+    .result-box li {
+      padding: 3px 0;
+      color: var(--text2);
+    }
+    .result-box li::before {
+      content: '→ ';
+      color: var(--green);
+    }
+
+    /* === PROMPTS BOX === */
+    .prompts-box {
+      background: rgba(123,47,247,0.08);
+      border: 1px solid rgba(123,47,247,0.2);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 16px;
+      font-size: 0.85rem;
+    }
+    .prompts-box h4 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--purple);
+      margin-bottom: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .prompts-box h4::after {
+      content: '▼';
+      font-size: 0.6rem;
+      transition: transform 0.2s;
+    }
+    .prompts-box.collapsed h4::after {
+      transform: rotate(-90deg);
+    }
+    .prompts-box.collapsed .prompts-content {
+      display: none;
+    }
+    .prompt-item {
+      background: rgba(255,255,255,0.03);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-left: 3px solid var(--purple);
+    }
+    .prompt-item:last-child { margin-bottom: 0; }
+    .prompt-title {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+    }
+    .prompt-text {
+      font-family: 'SF Mono', 'Consolas', monospace;
+      font-size: 0.78rem;
+      color: var(--text2);
+      background: rgba(0,0,0,0.2);
+      padding: 10px;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 150px;
+      overflow-y: auto;
+      cursor: pointer;
+      position: relative;
+    }
+    .prompt-text:hover { background: rgba(0,0,0,0.3); }
+    .prompt-text::after {
+      content: '📋';
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      font-size: 0.9rem;
+      opacity: 0.5;
+    }
+    .prompt-text:hover::after { opacity: 1; }
+
+    /* === FILES TABLE === */
+    .files-section {
+      max-width: 860px;
+      margin: 0 auto 60px;
+    }
+    .files-section h2 {
+      font-size: 1.4rem;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 10px;
+    }
+    .file-item {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .file-name {
+      font-family: 'SF Mono', 'Consolas', monospace;
+      font-size: 0.85rem;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .file-desc {
+      font-size: 0.8rem;
+      color: var(--text2);
+    }
+
+    /* === SYNC PANEL === */
+    .sync-panel {
+      max-width: 700px;
+      margin: 0 auto 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .sync-btn {
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .sync-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .sync-btn.connected { border-color: var(--green); color: var(--green); }
+    .sync-status {
+      font-size: 0.75rem;
+      color: var(--text2);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text2);
+    }
+    .sync-dot.online { background: var(--green); }
+    .sync-dot.offline { background: var(--yellow); }
+
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text2);
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 1.8rem; }
+      .inst-header { padding: 16px; }
+      .inst-content { padding: 0 16px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hero">
+    <h1><span>СмыслоКод</span></h1>
+    <p>7 инструкций практикума: от установки Claude Code до AI-клеона. Карта всего пути.</p>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-text">Прогресс: <strong id="progressText">37 / 52</strong></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width: 0%"></div></div>
+  </div>
+
+  <div class="sync-panel">
+    <button class="sync-btn" id="syncConnect" onclick="connectFile()">
+      📁 Подключить файл
+    </button>
+    <button class="sync-btn" id="syncLoad" onclick="loadFromFile()">
+      📂 Загрузить
+    </button>
+    <div class="sync-status">
+      <div class="sync-dot" id="syncDot"></div>
+      <span id="syncLabel">Оффлайн</span>
+    </div>
+  </div>
+
+  <div class="instructions">
+
+    <!-- ===== ИНСТРУКЦИЯ 1 ===== -->
+    <div class="inst-card open">
+      <div class="inst-header" onclick="toggleCard(this)">
+        <div class="inst-num">1</div>
+        <div class="inst-info">
+          <div class="inst-title">Настройка рабочего места</div>
+          <div class="inst-subtitle">Claude Code, стартовый репозиторий, онбординг, Telegram-бот</div>
+        </div>
+        <span class="inst-badge badge-done">5/5</span>
+        <div class="inst-toggle">▼</div>
+      </div>
+      <div class="inst-body">
+        <div class="inst-content">
+          <div class="why-box">
+            <strong>Зачем:</strong> Фундамент. Без Claude Code, Git и рабочего окружения невозможно двигаться дальше. Здесь ты получаешь "мозг в кармане" — Telegram-бот, который работает над проектом, пока ты в такси.
+          </div>
+          <ul class="step-list">
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i1">
+              <div><div class="step-text">Установить Claude Code (Desktop или VS Code)</div><div class="step-desc">Десктоп проще, VS Code привычнее</div></div>
+              <span class="step-time">~10 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i1">
+              <div><div class="step-text">Склонировать стартовый репозиторий + онбординг</div><div class="step-desc">github.com/artemiimillier/claude-code-starter → заполнить .business/, CLAUDE.md</div></div>
+              <span class="step-time">~90 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i1">
+              <div><div class="step-text">Сформулировать снаряд</div><div class="step-desc">Один проект, один сегмент, одна метрика, одна фаза</div></div>
+              <span class="step-time">~15 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i1">
+              <div><div class="step-text">Подключить Telegram-бот к Claude Code</div><div class="step-desc">claude --channels telegram → пишешь с телефона, агент работает на компе</div></div>
+              <span class="step-time">~20 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i1">
+              <div><div class="step-text">Заполнить "Знакомства" + запостить снаряд в TG</div><div class="step-desc">Социальный контекст — кто ты и над чем работаешь</div></div>
+              <span class="step-time">~8 мин</span>
+            </li>
+          </ul>
+          <div class="result-box">
+            <h4>Результат</h4>
+            <ul>
+              <li>Claude Code работает, залогинен</li>
+              <li>Стартовый репозиторий развёрнут, .business/ заполнен</li>
+              <li>Снаряд сформулирован</li>
+              <li>Telegram-бот подключён</li>
+            </ul>
+          </div>
+
+          <div class="prompts-box">
+            <h4 onclick="this.parentElement.classList.toggle('collapsed')">Промты для Инструкции 1</h4>
+            <div class="prompts-content">
+              <div class="prompt-item">
+                <div class="prompt-title">1. Установка Claude Code</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Установи Claude Code:
+1. расширение Claude в VS Code
+2. Настрой API ключ
+3. Проверь: напиши «привет» в чат Claude
+
+Если Claude Code Desktop — скачай с anthropic.com</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">2. Склонировать стартовый репозиторий</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">git clone https://github.com/artemiimillier/claude-code-starter.git
+cd claude-code-starter
+Заполни .business/ по шаблону в README</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">3. Сформулировать снаряд</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Сформулируй «снаряд» — краткое описание проекта:
+1. Один проект: <что делаем>
+2. Один сегмент: <для кого>
+3. Одна метрика: <как измеряем успех>
+4. Одна фаза: <что делаем сейчас></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ИНСТРУКЦИЯ 2 ===== -->
+    <div class="inst-card">
+      <div class="inst-header" onclick="toggleCard(this)">
+        <div class="inst-num">2</div>
+        <div class="inst-info">
+          <div class="inst-title">Архитектура проекта (idea/)</div>
+          <div class="inst-subtitle">Замысел, vision, аудитория, ресерч, MVP, риски</div>
+        </div>
+        <span class="inst-badge badge-done">5/5</span>
+        <div class="inst-toggle">▼</div>
+      </div>
+      <div class="inst-body">
+        <div class="inst-content">
+          <div class="why-box">
+            <strong>Зачем:</strong> Код без замысла — мусор. Здесь ты упаковываешь идею в 11 разделов: зачем это кому-то нужно, кто аудитория, кто конкуренты, какой MVP. Без этого агент будет писать код вслепую.
+          </div>
+          <ul class="step-list">
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i2">
+              <div><div class="step-text">Развернуть папку idea/ (11 разделов)</div><div class="step-desc">01-idea → 02-vision → 03-audience → 09-mvp и др.</div></div>
+              <span class="step-time">~2 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i2">
+              <div><div class="step-text">Заполнить через диалог с агентом</div><div class="step-desc">Агент задаёт вопросы, ты отвечаешь голосом/текстом, он записывает</div></div>
+              <span class="step-time">~60 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i2">
+              <div><div class="step-text">Deep research (5 параллельных агентов)</div><div class="step-desc">LinkedIn, соцсети, SaaS, YC, open source — кто уже решил?</div></div>
+              <span class="step-time">~20 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i2">
+              <div><div class="step-text">Прогон "10 причин провала"</div><div class="step-desc">Жёсткая критика: почему идея может умереть через год</div></div>
+              <span class="step-time">~15 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i2">
+              <div><div class="step-text">Wikilinks между файлами</div><div class="step-desc">Граф знаний: каждый файл ссылается на связанные</div></div>
+              <span class="step-time">~5 мин</span>
+            </li>
+          </ul>
+          <div class="result-box">
+            <h4>Результат</h4>
+            <ul>
+              <li>Папка idea/ со всеми 11 разделами</li>
+              <li>Золотая сцена сформулирована</li>
+              <li>Риски разнесены по 11-risks/</li>
+              <li>Файлы связаны wikilinks</li>
+            </ul>
+          </div>
+
+          <div class="prompts-box">
+            <h4 onclick="this.parentElement.classList.toggle('collapsed')">Промты для Инструкции 2</h4>
+            <div class="prompts-content">
+              <div class="prompt-item">
+                <div class="prompt-title">1. Развернуть idea/ (11 разделов)</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Создай папку idea/ со структурой:
+idea/
+├── 01-idea.md — замысел (одно предложение)
+├── 02-vision.md — видение (куда движемся)
+├── 03-audience.md — аудитория (для кого)
+├── 04-research.md — ресерч (кто конкуренты)
+├── 05-principles.md — принципы (чем руководствуемся)
+├── 06-capabilities.md — способности (что умеем)
+├── 07-mvp.md — MVP (первый шаг)
+├── 08-main-brick.md — главный кирпич
+├── 09-risks.md — риски
+├── 10-roadmap.md — дорожная карта
+└── 11-metrics.md — метрики
+
+Заполни каждый файл по 5-10 строк. Без воды.</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">2. Deep research (5 параллельных агентов)</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Запусти 5 параллельных исследований:
+1. LinkedIn — кто делает похожее?
+2. Соцсети — как продвигают?
+3. SaaS — есть ли готовые решения?
+4. YC — кто из стартапов в нише?
+5. Open source — есть ли открытые проекты?
+
+Собери в idea/04-research.md с выводами и ссылками.</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">3. Прогон «10 причин провала»</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Проведи анализ «10 причин провала»:
+
+Для каждой причины:
+1. Что произойдёт?
+2. Когда это станет проблемой?
+3. Как минимизировать риск?
+4. Триггер-индикатор?
+
+Запиши в idea/09-risks.md.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ИНСТРУКЦИЯ 3 ===== -->
+    <div class="inst-card">
+      <div class="inst-header" onclick="toggleCard(this)">
+        <div class="inst-num">3</div>
+        <div class="inst-info">
+          <div class="inst-title">Чертёж проекта (architecture/)</div>
+          <div class="inst-subtitle">Пресс-релиз, карта системы, характер, кирпич, память, стек</div>
+        </div>
+        <span class="inst-badge badge-done">12/12</span>
+        <div class="inst-toggle">▼</div>
+      </div>
+      <div class="inst-body">
+        <div class="inst-content">
+          <div class="why-box">
+            <strong>Зачем:</strong> Замысел (idea/) — это "что". Чертёж (architecture/) — это "как". Здесь AI поймёт: как устроен продукт, какая модель данных, какие триггеры, какой стек. Завтра по этому чертежу AI пишет код.
+          </div>
+          <ul class="step-list">
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i3">
+              <div><div class="step-text">Развернуть папку architecture/ (4 файла из 9 разделов)</div><div class="step-desc">INDEX.md, главный-кирпич.md, триггеры.md, стек.md, безопасность.md</div></div>
+              <span class="step-time">~2 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i3">
+              <div><div class="step-text">Пресс-релиз продукта (формат Amazon)</div><div class="step-desc">Одно предложение: что, для кого, почему</div></div>
+              <span class="step-time">~15 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i3">
+              <div><div class="step-text">Карта системы (Mermaid) + границы доверия</div><div class="step-desc">Что внутри, что снаружи, где границы</div></div>
+              <span class="step-time">~10 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i3">
+              <div><div class="step-text">Характер продукта (тон, ценности, отказы)</div><div class="step-desc">Как продукт общается, что отвергает</div></div>
+              <span class="step-time">~10 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i3">
+              <div><div class="step-text">Главный кирпич — основной объект данных</div><div class="step-desc">Сущность «Задача»: текст, дедлайн, статус, создана, напоминания</div></div>
+              <span class="step-time">~15 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i3">
+              <div><div class="step-text">4 слоя памяти + триггеры</div><div class="step-desc">Команды в VK (3 шт.) + расписание напоминаний (4 времён)</div></div>
+              <span class="step-time">~15 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i3">
+              <div><div class="step-text">Способности + права доступа</div><div class="step-desc">Кто что может, матрица прав</div></div>
+              <span class="step-time">~15 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i3">
+              <div><div class="step-text">Сущности + ER + schema.prisma</div><div class="step-desc">Готовая схема БД для копирования в код</div></div>
+              <span class="step-time">~20 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i3">
+              <div><div class="step-text">Стек технологий (принцип "3 жетонов")</div><div class="step-desc">VK API + GitHub Models + Python + APScheduler</div></div>
+              <span class="step-time">~15 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i3">
+              <div><div class="step-text">Премортем (10 причин провала)</div><div class="step-desc">Архитектурные риски: надёжность, стоимость, безопасность</div></div>
+              <span class="step-time">~15 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i3">
+              <div><div class="step-text">Безопасность + расходы</div><div class="step-desc">.env с токенами, правила хранения</div></div>
+              <span class="step-time">~10 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i3">
+              <div><div class="step-text">Первая фича + промт для завтра</div><div class="step-desc">Мост в День 4: что именно AI будет писать</div></div>
+              <span class="step-time">~10 мин</span>
+            </li>
+          </ul>
+          <div class="result-box">
+            <h4>Результат</h4>
+            <ul>
+              <li>Папка architecture/ — 12 файлов (все готовы) ✅</li>
+              <li>Пресс-релиз, карта, характер, способности, сущности, премортем, первая фича, INDEX — есть</li>
+              <li>Инструкция 3 полностью завершена</li>
+            </ul>
+          </div>
+
+          <div class="prompts-box">
+            <h4 onclick="this.parentElement.classList.toggle('collapsed')">Промты для Инструкции 3</h4>
+            <div class="prompts-content">
+              <div class="prompt-item">
+                <div class="prompt-title">1. Пресс-релиз продукта (формат Amazon)</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Создай пресс-релиз продукта в формате Amazon (6 страниц):
+
+1. Заголовок — когда <продукт> выйдет на рынок, покупатели смогут...
+2. Проблема — сегодня покупатели сталкиваются с...
+3. Решение — <продукт> решает это через...
+4. Как это работает — 3-5 ключевых фич
+5. Цитата основателя — «Мы создали... потому что...»
+6. Начало — <продукт> доступен с <дата> по <цена/условие>
+
+Формат: одно предложение на пункт. Без воды. Конкретика.</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">2. Карта системы (Mermaid) + границы доверия</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Нарисуй карту системы проекта в формате Mermaid diagram.
+
+Включи:
+- Внешние сервисы (VK API, GitHub Models, APScheduler)
+- Внутренние компоненты (бот, генератор, планировщик)
+- Границы доверия (что внутри, что снаружи)
+- Потоки данных (кто с кем общается)
+
+Покажи Mermaid-код и объясни каждую стрелку.</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">3. Характер продукта (тон, ценности, отказы)</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Опиши характер продукта BossYoki:
+
+Тон общения:
+- Как продукт общается с пользователем?
+- Какие слова использует / избегает?
+- С эмодзи или без?
+
+Ценности:
+- Что продукт считает важным?
+- Что никогда не сделает?
+
+Отказы:
+- На что продукт скажет «нет»?
+- Как откажет вежливо?
+
+Примеры диалогов:
+- Пользователь: «...» → BossYoki: «...»</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">4. Способности + права доступа</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Составь матрицу способностей и прав доступа для BossYoki:
+
+Кто что может:
+- Пользователь: добавлять/удалять/выполнять задачи, настраивать напоминания
+- Бот: отправлять напоминания, анализировать задачи, генерировать ответы
+- Планировщик: запускать задачи по расписанию
+
+Ограничения:
+- Что бот НЕ может без подтверждения?
+- Что бот делает автоматически?
+- Есть ли роли (админ/пользователь)?
+
+Матрица: рёбра × колонки (действие × роль)</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">5. Сущности + ER + schema</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Опиши все сущности проекта и их связи:
+
+Сущности:
+- Задача (id, текст, дедлайн, статус, создана, напоминания)
+- Пользователь (id, vk_id, настройки)
+- Напоминание (id, задача_id, время, отправлено)
+- Настройки (пользователь_id, время_напоминаний, язык)
+
+Связи:
+- Пользователь 1:N Задача
+- Задача 1:N Напоминание
+
+Сгенерируй schema.prisma или CREATE TABLE SQL.</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">6. Премортем (10 причин провала)</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Проведи премортем проекта BossYoki — 10 причин, почему проект может умереть через год:
+
+Для каждой причины:
+1. Что конкретно произойдёт?
+2. На каком этапе это станет проблемой?
+3. Как минимизировать風險 (сегодня)?
+4. Триггер-индикатор (как понять, что проблема приближается)?
+
+Категории рисков:
+- Технические (надёжность, масштабируемость)
+- Бизнесовые (аудитория, конкуренция, монетизация)
+- Человеческие (выгорание, мотивация)</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">7. Первая фича + промт для завтра</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Определи первую фичу для BossYoki:
+
+Что это:
+- Конкретная функция, которую можно реализовать за 1-2 сессии
+- Приносит реальную пользу пользователю
+- Не требует внешних зависимостей (API, серверы)
+
+Формат промта для завтра:
+«Реализуй <название фичи> в проекте BossYoki.
+Файлы для изменения: <список>.
+Критерий «сделано»: <конкретный тест>.
+Не трогай: <что не трогать>.»</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ИНСТРУКЦИЯ 4 ===== -->
+    <div class="inst-card">
+      <div class="inst-header" onclick="toggleCard(this)">
+        <div class="inst-num">4</div>
+        <div class="inst-info">
+          <div class="inst-title">От архитектуры к первой фиче</div>
+          <div class="inst-subtitle">Каркас папок, CLAUDE.md, memory/, план, оркестратор, цикл из 5 ходов</div>
+        </div>
+        <span class="inst-badge badge-done">8/9</span>
+        <div class="inst-toggle">▼</div>
+      </div>
+      <div class="inst-body">
+        <div class="inst-content">
+          <div class="why-box">
+            <strong>Зачем:</strong> Вчерашний чертёж (architecture/) превращается в работающий код. Сегодня AI напишет первую фичу по всем правилам: с планом, оркестратором, ревью и ретроспективой.
+          </div>
+          <ul class="step-list">
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i4">
+              <div><div class="step-text">Создать каркас: CLAUDE.md, .gitignore, .env, code/</div><div class="step-desc">CLAUDE.md ✅, .gitignore ✅, .env ✅, code/ (9 файлов) ✅</div></div>
+              <span class="step-time">~5 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i4">
+              <div><div class="step-text">Заполнить CLAUDE.md по шаблону</div><div class="step-desc">Описание, стек, структура, роутинг, ограничения</div></div>
+              <span class="step-time">~10 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i4">
+              <div><div class="step-text">Создать memory/ с feedback-правилами</div><div class="step-desc">Правила: не хардкодить, build перед push, git add поимённо</div></div>
+              <span class="step-time">~5 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i4">
+              <div><div class="step-text">Шаблон ретроспективы</div><div class="step-desc">TEMPLATE.md: что сделали, где AI упёрся, что в долгую память</div></div>
+              <span class="step-time">~2 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i4">
+              <div><div class="step-text">Написать план первой фичи</div><div class="step-desc">3-7 фаз, каждая с критерием "сделано"</div></div>
+              <span class="step-time">~15 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i4">
+              <div><div class="step-text">Проверить план ("как было / как будет")</div><div class="step-desc">Простыми словами: что изменится для пользователя</div></div>
+              <span class="step-time">~5 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i4">
+              <div><div class="step-text">Создать окно-оркестратор</div><div class="step-desc">Держит план, НЕ пишет код, выдаёт промты фаз</div></div>
+              <span class="step-time">~5 мин</span>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i4">
+              <div><div class="step-text">Реализовать MVP (code/)</div><div class="step-desc">agent.py, tools.py, timer.py, vk_handler.py, prompts.py — написаны</div></div>
+              <span class="step-time">~120 мин</span>
+            </li>
+            <li class="step-item">
+              <input type="checkbox" class="step-check" data-group="i4">
+              <div><div class="step-text">Push + ретроспектива</div><div class="step-desc">Коммит, ретроспектива по шаблону</div></div>
+              <span class="step-time">~15 мин</span>
+            </li>
+          </ul>
+          <div class="result-box">
+            <h4>Результат</h4>
+            <ul>
+              <li>CLAUDE.md, .gitignore, .env, code/ — есть ✅</li>
+              <li>memory/ с feedback-правилами — есть ✅</li>
+              <li>retrospectives/TEMPLATE.md — есть ✅</li>
+              <li>plans/ с планом первой фичи — есть ✅</li>
+              <li>Окно-оркестратор — есть ✅</li>
+              <li>Осталось: push + ретроспектива</li>
+            </ul>
+          </div>
+
+          <div class="prompts-box">
+            <h4 onclick="this.parentElement.classList.toggle('collapsed')">Промты для Инструкции 4</h4>
+            <div class="prompts-content">
+              <div class="prompt-item">
+                <div class="prompt-title">1. CLAUDE.md по шаблону</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Создай/обнови CLAUDE.md для проекта BossYoki по шаблону:
+
+# CLAUDE.md — BossYoki
+
+## Описание проекта
+<одно предложение>
+
+## Стек технологий
+- <технология> — <для чего>
+
+## Структура папок
+- idea/ — замысел
+- architecture/ — чертёж
+- business/ — бизнес-контекст
+- code/ — исходный код
+
+## Роутинг
+- Вопрос про «задачи» → code/
+- Вопрос про «архитектуру» → architecture/
+- Вопрос про «бизнес» → business/
+
+## Ключевые ограничения
+1. GitHub Models — через Token
+2. .env — не коммитить
+3. Коммит перед закрытием сессии</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">2. memory/ с feedback-правилами</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Создай папку memory/ с feedback-правилами для BossYoki:
+
+memory/
+├── MEMORY.md — основные правила
+├── feedback/
+│   ├── INDEX.md — оглавление
+│   └── <имя>.md — каждое правило
+
+Формат каждого правила (feedback/CANON.md):
+---
+name: <короткое-имя>
+description: <одна строка>
+type: feedback
+---
+<правило в одно предложении>
+
+**Why:** <почему появилось>
+**How to apply:** <триггеры и действия>
+
+Правила для начала:
+- Не хардкодить динамику (цены, даты, ID)
+- Build перед push
+- Git add поимённо
+- Безопасность: .env не коммитить</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">3. Шаблон ретроспективы</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Создай шаблон ретроспективы retrospectives/TEMPLATE.md:
+
+# Ретроспектива — <дата>
+
+## Что сделали
+- <задача>: <результат>
+
+## Что сработало
+- <что-то пошло хорошо и почему>
+
+## Что не сработало
+- <что-то пошло плохо и почему>
+
+## Где AI упёрся
+- <затруднение и как решили>
+
+## Что в долгую память
+- <новое правило или знание>
+
+## Следующие шаги
+- <что делать дальше>
+
+Заполняй после каждой значимой сессии.</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">4. План первой фичи</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Составь план первой фичи для BossYoki в plans/:
+
+Формат: plans/YYYY-MM-DD-имя.md
+
+# План: <название фичи>
+
+## Цель
+<зачем это нужно>
+
+## Фазы
+### Фаза 1: <название>
+- Задачи: <список>
+- Deliverable: <что получим>
+- Критерий «сделано»: <тест>
+- Статус: [ ]
+
+### Фаза 2: ...
+(3-7 фаз)
+
+## Итог
+- Реализовано: <что>
+- Осталось: <что>
+- Коммиты: <список></div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">5. Окно-оркестратор</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Создай окно-оркестратор для BossYoki:
+
+Оркестратор:
+- Держит план текущей фичи
+- НЕ пишет код
+- Выдаёт промты для каждой фазы
+- Отслеживает прогресс
+
+Формат:
+1. Читает plans/<актуальный-план>.md
+2. Показывает текущую фазу
+3. Выдаёт промт: «Реализуй фазу N по плану»
+4. После выполнения — отмечает [x]
+5. Переходит к следующей
+
+Использование:
+Новое окно → «Прочитай plans/<план> и начни оркестрацию»</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ИНСТРУКЦИЯ 5 ===== -->
+    <div class="inst-card">
+      <div class="inst-header" onclick="toggleCard(this)">
+        <div class="inst-num">5</div>
+        <div class="inst-info">
+          <div class="inst-title">Бизнес-контекст (business/)</div>
+          <div class="inst-subtitle">Продукты, аудитория, финансы, маркетинг, активы</div>
+        </div>
+        <span class="inst-badge badge-done">7/7</span>
+        <div class="inst-toggle">▼</div>
+      </div>
+      <div class="inst-body">
+        <div class="inst-content">
+          <div class="why-box">
+            <strong>Зачем:</strong> AI не знает кто твои клиенты, сколько стоит продукт, какие каналы продвижения. business/ — это "второй мозг" проекта: всё о бизнесе в одном месте.
+          </div>
+          <ul class="step-list">
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i5">
+              <div><div class="step-text">Структура: company/, products/, audience/, goals/, economics/, marketing/, assets/</div><div class="step-desc">7 блоков бизнес-контекста</div></div>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i5">
+              <div><div class="step-text">Интервью с AI: 7 блоков по очереди</div><div class="step-desc">Агент задаёт вопросы, ты отвечаешь, он записывает</div></div>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i5">
+              <div><div class="step-text">INDEX.md — оглавление со ссылками</div><div class="step-desc">Карта бизнеса для быстрого доступа</div></div>
+            </li>
+          </ul>
+          <div class="result-box">
+            <h4>Результат</h4>
+            <ul>
+              <li>Папка business/ заполнена</li>
+              <li>Продукты, аудитория, финансы описаны</li>
+              <li>AI понимает контекст бизнеса</li>
+            </ul>
+          </div>
+
+          <div class="prompts-box">
+            <h4 onclick="this.parentElement.classList.toggle('collapsed')">Промты для Инструкции 5</h4>
+            <div class="prompts-content">
+              <div class="prompt-item">
+                <div class="prompt-title">1. Структура business/ (7 блоков)</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Создай папку business/ со структурой:
+business/
+├── INDEX.md — оглавление со ссылками
+├── company/ — о команде/себе
+├── products/ — продукты и цены
+├── audience/ — целевая аудитория
+├── goals/ — цели и KPI
+├── economics/ — финансы
+├── marketing/ — маркетинг
+└── assets/ — активы (логотипы, бренд)</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">2. Интервью с AI (7 блоков)</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Задай мне вопросы по 7 блокам бизнеса ПО ОДНОМУ:
+
+1. company: кто я, чем занимаюсь, какой у меня опыт?
+2. products: что продаю/делаю, по какой цене, что входит?
+3. audience: кто мой идеальный клиент, какая у него боль?
+4. goals: чего хочу достичь через 3/6/12 месяцев?
+5. economics: сколько зарабатываю, какие расходы?
+6. marketing: как привлекаю клиентов, какие каналы?
+7. assets: что уже есть (логотип, сайт, соцсети)?
+
+После ответов запиши каждый блок в соответствующую папку.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ИНСТРУКЦИЯ 6 ===== -->
+    <div class="inst-card">
+      <div class="inst-header" onclick="toggleCard(this)">
+        <div class="inst-num">6</div>
+        <div class="inst-info">
+          <div class="inst-title">AI-Clone: цифровая проекция тебя</div>
+          <div class="inst-subtitle">identity, thinking, action, voice, feedback, mastery</div>
+        </div>
+        <span class="inst-badge badge-done">4/4</span>
+        <div class="inst-toggle">▼</div>
+      </div>
+      <div class="inst-body">
+        <div class="inst-content">
+          <div class="why-box">
+            <strong>Зачем:</strong> business/ знает "что мы делаем". ai-clone/ знает "как именно ТЫ этим управляешь". Сумма = "Я-компания": один человек по эффективности = команда. AI перестаёт тупить — у него появляется контекст о тебе.
+          </div>
+          <ul class="step-list">
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i6">
+              <div><div class="step-text">Стартовый промт: развернуть ai-clone/ + role.md + блок в CLAUDE.md</div><div class="step-desc">Структура: identity/, thinking/, action/, voice/, feedback/, mastery/, _input/</div></div>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i6">
+              <div><div class="step-text">Распаковщик: скормить массив о себе</div><div class="step-desc">Голосовое, транскрипции, заметки → AI извлекает методы и факты</div></div>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i6">
+              <div><div class="step-text">Первое мастерство: чужие методы</div><div class="step-desc">Книги, выступления, статьи → упакованные методы в mastery/</div></div>
+            </li>
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i6">
+              <div><div class="step-text">Проверка: новое окно → "что у нас по цифрам?"</div><div class="step-desc">AI отвечает в твоём стиле, по твоим методам</div></div>
+            </li>
+          </ul>
+          <div class="result-box">
+            <h4>Результат</h4>
+            <ul>
+              <li>ai-clone/ заполнен и подключён</li>
+              <li>AI думает как ты</li>
+              <li>Авто-память работает</li>
+            </ul>
+          </div>
+
+          <div class="prompts-box">
+            <h4 onclick="this.parentElement.classList.toggle('collapsed')">Промты для Инструкции 6</h4>
+            <div class="prompts-content">
+              <div class="prompt-item">
+                <div class="prompt-title">1. Стартовый промт — разворот ai-clone/</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Разверни мне в этом проекте папку ai-clone/ и подключи её к работе. Делай всё за один проход.
+
+== ШАГ A. Структура ==
+Создай в корне папку ai-clone/ со структурой:
+ai-clone/
+├── INDEX.md — карта папки
+├── role.md — кто я в этом проекте
+├── identity/ — идентичность: ценности, видение, миссия
+├── thinking/ — как думаю: ментальные модели, методы решений
+├── action/ — как делаю: приоритеты, режимы, привычки
+├── growth/ — как расту: учёба, валидация, энергия
+├── voice/ — как звучу: голос, стиль, словарь
+├── feedback/ — правила работы со мной (rule → Why → How)
+├── mastery/ — чужое мастерство, упакованное в методы
+└── _input/ — сюда я буду складывать материалы для распаковщика
+
+== ШАГ B. role.md ==
+Задай мне 6 вопросов ПО ОДНОМУ:
+1. Имя
+2. Роль в этом проекте
+3. Бэкграунд
+4. 3-5 принципов / ценностей
+5. 2-3 красные линии
+6. Главная боль
+
+== ШАГ C. Подключение к CLAUDE.md ==
+Добавь в CLAUDE.md блок «Старт сессии» и «Авто-память клона»
+
+== ШАГ D. Финал ==
+Покажи tree -L 2 ai-clone/, role.md, diff CLAUDE.md</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">2. Промт-распаковщик — скормить массив</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Прочитай ai-clone/INDEX.md, все INDEX.md внутри подпапок, feedback/CANON.md и mastery/CANON.md. Прочитай role.md.
+
+Посмотри, какие файлы лежат в ai-clone/_input/. Я буду по очереди указывать, какой брать в работу.
+
+Извлекай только то, что попадает под одну из категорий:
+- identity/ — роль, ценности, видение, миссия
+- thinking/ — ментальные модели, методы принятия решений
+- action/ — приоритеты, режимы, привычки
+- growth/ — учёба, валидация, энергия
+- voice/ — голос, стиль, словарь
+- feedback/ — конкретные правила работы со мной
+
+Правила:
+1. Сжатие, не пересказ. Один факт = одна строка
+2. Бери только переносимое на работу AI
+3. Если повторяется — пропусти
+4. Каждый файл до 200 строк
+5. После материала — отчёт: что положил, что отбросил
+
+Stop: НЕ начинай, пока я не укажу первый файл.</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">3. Промт сборки мастерства</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Прочитай ai-clone/mastery/CANON.md и ai-clone/INDEX.md.
+
+Я собираю первое мастерство в ai-clone/mastery/<имя>/. Тема: <тема>.
+
+Создай структуру:
+ai-clone/mastery/<имя>/
+├── INDEX.md — список методов
+├── how-to-apply.md — когда нырять в эту папку
+└── methods/ — один файл = один метод по CANON.md
+
+Извлекай ТОЛЬКО ключевые методы. Не пересказ. Не саммари.
+
+Правила:
+1. Один метод = один файл по CANON.md
+2. Если в книге 30 идей — реально работающих 2-5
+3. После материала — отчёт
+4. После 3-5 методов — заполни how-to-apply.md
+
+Stop: НЕ начинай, пока я не укажу первый файл.</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">4. Проверка — старт сессии</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Старт сессии.</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">5. Тестовый вопрос</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Что у нас по цифрам?</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ИНСТРУКЦИЯ 7 ===== -->
+    <div class="inst-card">
+      <div class="inst-header" onclick="toggleCard(this)">
+        <div class="inst-num">7</div>
+        <div class="inst-info">
+          <div class="inst-title">Claude Design + папка бизнес</div>
+          <div class="inst-subtitle">Дизайн-система, прототипы, HTML-презентации, методы, викилинки, смыслы конкурентов</div>
+        </div>
+        <span class="inst-badge badge-todo">0/10</span>
+        <div class="inst-toggle">▼</div>
+      </div>
+      <div class="inst-body">
+        <div class="inst-content">
+          <div class="why-box">
+            <strong>Зачем:</strong> Claude Design — визуальная оболочка от Anthropic (прототипы, презентации, дизайн-системы). Но главное — превратить папку business/ из свалки markdown в граф знаний с методами: AI собирает лендинги/презентации по методу, без повторных вопросов "а какой шрифт?".
+          </div>
+
+          <h4 style="margin: 16px 0 8px; color: var(--accent); font-size: 0.85rem;">Часть 1. Claude Design</h4>
+          <ul class="step-list">
+            <li class="step-item">
+              <input type="checkbox" class="step-check" data-group="i7">
+              <div><div class="step-text">Создать дизайн-систему (из GitHub-репо или скриншота)</div><div class="step-desc">Claude читает код → извлекает цвета, шрифты, компоненты</div></div>
+              <span class="step-time">~15 мин</span>
+            </li>
+            <li class="step-item">
+              <input type="checkbox" class="step-check" data-group="i7">
+              <div><div class="step-text">Создать первый прототип (из скриншота или текста)</div><div class="step-desc">Загрузил референс → Claude перерисовал в твоей дизайн-системе</div></div>
+              <span class="step-time">~15 мин</span>
+            </li>
+            <li class="step-item">
+              <input type="checkbox" class="step-check" data-group="i7">
+              <div><div class="step-text">Попробовать Comment / Edit / Draw</div><div class="step-desc">Визуальные указания вместо текстовых описаний</div></div>
+              <span class="step-time">~10 мин</span>
+            </li>
+            <li class="step-item">
+              <input type="checkbox" class="step-check" data-group="i7">
+              <div><div class="step-text">HTML-презентация со спецэффектами (опционально)</div><div class="step-desc">Интерактивные слайды, speaker notes, анимации</div></div>
+              <span class="step-time">~15 мин</span>
+            </li>
+          </ul>
+
+          <div class="why-box" style="border-left-color: var(--blue);">
+            <strong>Вердикт Артемия:</strong> "Для вайб-кодеров — лишняя прослойка. Claude Code собирает не хуже. Claude Design нужен тем, кто заморачивается над каждым пикселем."
+          </div>
+
+          <h4 style="margin: 16px 0 8px; color: var(--blue); font-size: 0.85rem;">Часть 2. Папка бизнес как граф знаний</h4>
+          <ul class="step-list">
+            <li class="step-item">
+              <input type="checkbox" class="step-check" data-group="i7">
+              <div><div class="step-text">Создать бизнес/методы/ с первым методом</div><div class="step-desc">Метод-файл = повторяющееся действие → AI делает по шаблону</div></div>
+              <span class="step-time">~30 мин</span>
+            </li>
+            <li class="step-item">
+              <input type="checkbox" class="step-check" data-group="i7">
+              <div><div class="step-text">Собрать смыслы конкурентов из отзывов</div><div class="step-desc">business/marketing/utp.md — что говорят клиенты конкурентов</div></div>
+              <span class="step-time">~30 мин</span>
+            </li>
+            <li class="step-item">
+              <input type="checkbox" class="step-check" data-group="i7">
+              <div><div class="step-text">Викилинки между всеми файлами бизнеса</div><div class="step-desc">AI бегает по ссылкам, а не скармливает всю папку (500к+ строк)</div></div>
+              <span class="step-time">~15 мин</span>
+            </li>
+            <li class="step-item">
+              <input type="checkbox" class="step-check" data-group="i7">
+              <div><div class="step-text">Собрать первый артефакт по методу</div><div class="step-desc">"Собери лендинг по методу" → AI сам находит смыслы, собирает</div></div>
+              <span class="step-time">~20 мин</span>
+            </li>
+            <li class="step-item">
+              <input type="checkbox" class="step-check" data-group="i7">
+              <div><div class="step-text">Добавить лог использования в метод-файл</div><div class="step-desc">После сборки: что сработало, что переделали</div></div>
+              <span class="step-time">~5 мин</span>
+            </li>
+          </ul>
+
+          <div class="result-box">
+            <h4>Результат</h4>
+            <ul>
+              <li>business/ — граф знаний, а не свалка</li>
+              <li>Метод-файлы для повторяющихся артефактов</li>
+              <li>Смыслы конкурентов из отзывов</li>
+              <li>AI собирает по методу без повторных вопросов</li>
+            </ul>
+          </div>
+
+          <div class="prompts-box">
+            <h4 onclick="this.parentElement.classList.toggle('collapsed')">Промты для Инструкции 7</h4>
+            <div class="prompts-content">
+              <div class="prompt-item">
+                <div class="prompt-title">1. Метод-файл для артефакта</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">В папке business/ создай раздел methods/ и в нём файл-метод для повторяющегося артефакта. Артефакт: <лендинг/презентация/рассылка/пост/питч>.
+
+Задача: собрать всё, что я уже знаю про то, как этот артефакт у меня устроен, в один метод-файл.
+
+Сначала прочитай в business/:
+- всё про бренд (цвета, шрифты, голос, тон)
+- всё про аудиторию (avatar, segments, боли, возражения)
+- все ранее собранные артефакты этого типа
+- idea/ и architecture/ — смысловой каркас
+
+Потом задай 5-7 вопросов ПО ОДНОМУ:
+1. Какая структура (порядок блоков) у меня устоялась?
+2. Какие визуальные правила?
+3. Какой тон голоса и какие обороты?
+4. Какие ошибки AI допускает без метода?
+5. Какие источники смыслов я использую?
+6. Какие триггеры и стоп-слова работают?
+7. Какой технический формат предпочитаю?
+
+В конце собери в business/methods/<артефакт>.md со структурой:
+- frontmatter (name, description, type: method)
+- «Когда применять»
+- «Что прочитать перед сборкой» (викилинки)
+- «Структура артефакта»
+- «Правила стиля и голоса»
+- «Чего НЕ делать»
+- «Финальный чек-лист»
+
+НЕ начинай до моих ответов.</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">2. Викилинки в папке бизнес</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Проанализируй все markdown-файлы в business/ и посмотри, какие не завязаны викилинками с другими.
+
+Викилинк = [[имя-файла|описание]] или [описание](относительный/путь.md).
+
+Шаги:
+1. Собери список файлов в business/, сгруппируй по подпапкам
+2. Для каждого файла — на какие другие файлы он опирается, но не ссылается
+3. Покажи предложение: какие 2-5 викилинков добавить и почему
+4. НЕ правь файлы пока я не подтвержу
+5. После «давай» — добавь викилинки в «Связанный контент» в конце файла</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">3. Смыслы с конкурентов (негатив)</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Я положил в business/research/competitor-pain.md отрицательные отзывы клиентов на конкурентов.
+
+Задача — извлечь боли, которые я могу превратить в свои смыслы.
+
+Шаги:
+1. Прочитай файл. Сгруппируй жалобы по темам (5-10 групп)
+2. Для каждой группы предложи противоположный смысл
+   Формат: «боль клиента → мой ответ-смысл → как видно глазами клиента»
+3. Топ-3 смысла на главный экран лендинга. Обоснуй порядок
+
+Не выдумывай боли, которых нет в файле.</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">4. Смыслы с конкурентов (позитив)</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Собери в файл business/research/competitor-love.md положительные отзывы конкурентов (50-100 штук, 4-5 звёзд).
+
+Прочитай и ответь:
+- Что клиенты больше всего хвалят? (топ-5 тем)
+- Какие из этих тем у меня уже есть, но не подсвечиваю?
+- Какие отсутствуют и стоит дотянуть?
+- Какие — намеренно не моя территория?</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">5. УТП</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Прочитай business/ (audience/, marketing/, products/) и competitor-pain.md + competitor-love.md.
+
+На стыке собери business/marketing/utp.md:
+- Одна формулировка УТП (1-2 предложения, для главного экрана)
+- 5-7 поддерживающих смыслов (по убыванию приоритета)
+- 3-5 «чего у меня НЕ будет» (намеренные отказы)
+- Раздел «Источники» с викилинками</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">6. Сборка артефакта по методу</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Собери для меня <артефакт> по уже готовому методу.
+
+Шаги:
+1. Прочитай business/methods/<артефакт>.md — мой метод. Следуй ему буквально
+2. По викилинкам прочитай источники: бренд, аудиторию, УТП
+3. Спроси по одному вопросу: что конкретно собираем
+4. Собери черновик в нужном формате
+5. Покажи результат. Я скажу, что переделать
+6. После «всё, ок» — добавь в метод-файл «Применение N: дата — что собрали»
+
+НЕ запускай до моих ответов.</div>
+              </div>
+
+              <div class="prompt-item">
+                <div class="prompt-title">7. HTML-презентация (Claude Design)</div>
+                <div class="prompt-text" onclick="navigator.clipboard.writeText(this.textContent)">Собери HTML-презентацию для продукта на 12-15 слайдов.
+
+Контекст: <описание продукта>
+
+Структура:
+1. Титульный слайд — название + фраза-обещание
+2. Кому это (1 слайд) — портрет клиента
+3. Боль (1-2 слайда) — что не работает
+4. Решение (3-4 слайда) — было/стало
+5. Как устроен продукт (2-3 слайда)
+6. Цена и тарифы (1 слайд)
+7. Финальный CTA (1 слайд)
+
+Требования:
+- Дизайн-система прикреплена
+- Минимум 3 слайда с интерактивными элементами
+- Тёмная тема, акцентный цвет из дизайн-системы
+- Speaker notes под каждым слайдом</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== КЛЮЧЕВЫЕ ФАЙЛЫ ===== -->
+  <div class="files-section">
+    <h2>Ключевые файлы проекта</h2>
+    <div class="file-grid">
+      <div class="file-item">
+        <div class="file-name">CLAUDE.md</div>
+        <div class="file-desc">Трудовой договор агента. Роутинг, правила, 12 промпов. Читай при старте каждой сессии.</div>
+      </div>
+      <div class="file-item">
+        <div class="file-name">idea/</div>
+        <div class="file-desc">Замысел проекта. 11 разделов: от "зачем" до "рисков".</div>
+      </div>
+      <div class="file-item">
+        <div class="file-name">architecture/</div>
+        <div class="file-desc">Чертёж проекта. 9 разделов: система, данные, триггеры, стек.</div>
+      </div>
+      <div class="file-item">
+        <div class="file-name">business/</div>
+        <div class="file-desc">Мозг бизнеса. Продукты, аудитория, финансы, маркетинг.</div>
+      </div>
+      <div class="file-item">
+        <div class="file-name">ai-clone/</div>
+        <div class="file-desc">Цифровая проекция тебя. Как думаешь, говоришь, решаешь.</div>
+      </div>
+      <div class="file-item">
+        <div class="file-name">plans/</div>
+        <div class="file-desc">Технические планы. Один план = одна фича. Фазы со статусами.</div>
+      </div>
+      <div class="file-item">
+        <div class="file-name">memory/</div>
+        <div class="file-desc">Память агента. Feedback-правила, справки, роль пользователя.</div>
+      </div>
+      <div class="file-item">
+        <div class="file-name">retrospectives/</div>
+        <div class="file-desc">Ретроспективы после сессий. Что сработало, что переделали.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    СмыслоКод чек-лист · 7 инструкций · 2026
+  </footer>
+
+  <script>
+    // Toggle cards
+    function toggleCard(header) {
+      header.closest('.inst-card').classList.toggle('open');
+    }
+
+    // Checkboxes + progress
+    const STORAGE_KEY = 'smyslokod-v2';
+    function loadState() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+    }
+    function saveState(s) { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }
+
+    function updateProgress() {
+      const boxes = document.querySelectorAll('.step-check');
+      const checked = [...boxes].filter(b => b.checked).length;
+      document.getElementById('progressText').textContent = `${checked} / ${boxes.length}`;
+      document.getElementById('progressFill').style.width = `${(checked / boxes.length) * 100}%`;
+
+      document.querySelectorAll('.inst-card').forEach(card => {
+        const inputs = card.querySelectorAll('.step-check');
+        const done = [...inputs].filter(i => i.checked).length;
+        const badge = card.querySelector('.inst-badge');
+        if (badge) {
+          badge.textContent = `${done}/${inputs.length}`;
+          badge.className = done === inputs.length ? 'inst-badge badge-done' :
+                            done > 0 ? 'inst-badge badge-active' : 'inst-badge badge-todo';
+        }
+        inputs.forEach(b => {
+          b.closest('.step-item').classList.toggle('done', b.checked);
+        });
+      });
+    }
+
+    const state = loadState();
+    document.querySelectorAll('.step-check').forEach((box, i) => {
+      if (state[i]) box.checked = true;
+      box.addEventListener('change', () => {
+        const s = loadState();
+        s[i] = box.checked;
+        saveState(s);
+        updateProgress();
+        autoSaveToFile();
+      });
+    });
+    updateProgress();
+
+    // === File System Access API ===
+    let fileHandle = null;
+    const hasFSAPI = 'showOpenFilePicker' in window;
+
+    function setSyncStatus(status) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncLabel');
+      const connectBtn = document.getElementById('syncConnect');
+      if (status === 'connected') {
+        dot.className = 'sync-dot online';
+        label.textContent = 'Подключено';
+        connectBtn.classList.add('connected');
+        connectBtn.textContent = '✓ Файл подключён';
+      } else if (status === 'saving') {
+        dot.className = 'sync-dot online';
+        label.textContent = 'Сохранение...';
+      } else {
+        dot.className = 'sync-dot offline';
+        label.textContent = 'Оффлайн';
+        connectBtn.classList.remove('connected');
+        connectBtn.textContent = '📁 Подключить файл';
+      }
+    }
+
+    async function connectFile() {
+      if (!hasFSAPI) {
+        alert('Ваш браузер не поддерживает File System Access API.\nИспользуйте Chrome или Edge.');
+        return;
+      }
+      try {
+        fileHandle = await window.showSaveFilePicker({
+          suggestedName: 'checklist-state.json',
+          types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
+        });
+        setSyncStatus('connected');
+        await autoSaveToFile();
+      } catch (e) {
+        if (e.name !== 'AbortError') console.error(e);
+      }
+    }
+
+    async function autoSaveToFile() {
+      if (!fileHandle) return;
+      setSyncStatus('saving');
+      try {
+        const boxes = document.querySelectorAll('.step-check');
+        const checkboxes = {};
+        boxes.forEach((box, i) => { checkboxes[i] = box.checked; });
+        const data = {
+          checkboxes,
+          updated_at: new Date().toISOString(),
+          total: boxes.length,
+          done: [...boxes].filter(b => b.checked).length
+        };
+        const writable = await fileHandle.createWritable();
+        await writable.write(JSON.stringify(data, null, 2));
+        await writable.close();
+        setSyncStatus('connected');
+      } catch (e) {
+        console.error('Save error:', e);
+        setSyncStatus('offline');
+        fileHandle = null;
+      }
+    }
+
+    async function loadFromFile() {
+      if (!hasFSAPI) {
+        alert('Ваш браузер не поддерживает File System Access API.');
+        return;
+      }
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
+        });
+        const file = await handle.getFile();
+        const data = JSON.parse(await file.text());
+        if (data.checkboxes) {
+          const boxes = document.querySelectorAll('.step-check');
+          boxes.forEach((box, i) => {
+            box.checked = !!data.checkboxes[i];
+            box.closest('.step-item').classList.toggle('done', box.checked);
+          });
+          saveState(data.checkboxes);
+          updateProgress();
+          fileHandle = handle;
+          setSyncStatus('connected');
+        }
+      } catch (e) {
+        if (e.name !== 'AbortError') console.error(e);
+      }
+    }
+
+    // Disable connect button if API not available
+    if (!hasFSAPI) {
+      document.getElementById('syncConnect').disabled = true;
+      document.getElementById('syncConnect').title = 'Требуется Chrome или Edge';
+    }
+  </script>
+</body>
+</html>

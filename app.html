@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f172a">
+<title>Avito-заполнятор</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f172a; --surface: #1e293b; --surface2: #334155;
+  --border: #475569; --text: #f1f5f9; --text2: #94a3b8;
+  --accent: #6366f1; --accent2: #a78bfa;
+  --green: #10b981; --yellow: #f59e0b; --red: #ef4444;
+  --radius: 12px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* Layout */
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+.header { padding: 16px 20px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+.header h1 { font-size: 18px; font-weight: 700; }
+.header h1 span { color: var(--accent2); }
+.tabs { display: flex; gap: 4px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
+.tab { padding: 8px 16px; border-radius: 8px; border: none; background: transparent; color: var(--text2); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.tab.active { background: var(--accent); color: #fff; }
+.content { flex: 1; padding: 16px; overflow-y: auto; }
+
+/* Panels */
+.panel { display: none; }
+.panel.active { display: block; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Form */
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 13px; font-weight: 500; color: var(--text2); margin-bottom: 6px; }
+.field input, .field textarea, .field select {
+  width: 100%; padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 15px; font-family: inherit;
+  outline: none; transition: border-color 0.2s;
+}
+.field input:focus, .field textarea:focus { border-color: var(--accent); }
+.field textarea { min-height: 80px; resize: vertical; }
+
+/* Radio group */
+.radio-group { display: flex; gap: 8px; }
+.radio-group label { flex: 1; padding: 10px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); text-align: center; cursor: pointer; font-size: 13px; transition: all 0.2s; }
+.radio-group input { display: none; }
+.radio-group input:checked + span { color: var(--accent); font-weight: 600; }
+.radio-group label:has(input:checked) { border-color: var(--accent); background: rgba(99,102,241,0.1); }
+
+/* Buttons */
+.btn {
+  width: 100%; padding: 14px; border-radius: var(--radius); border: none;
+  font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #5b4bd5; }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+.btn-sm { padding: 8px 14px; font-size: 13px; width: auto; }
+
+/* Result card */
+.result-card {
+  background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border);
+  padding: 20px; margin-bottom: 16px;
+}
+.result-card h3 { font-size: 14px; color: var(--text2); margin-bottom: 8px; font-weight: 500; }
+.result-card .value { font-size: 15px; line-height: 1.5; }
+.result-card .value.title { font-size: 18px; font-weight: 700; color: var(--accent2); }
+
+/* Images */
+.images { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; margin-top: 12px; }
+.images img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; cursor: pointer; transition: transform 0.2s; }
+.images img:hover { transform: scale(1.05); }
+
+/* Copy button */
+.copy-btn {
+  position: relative; display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 13px; cursor: pointer;
+}
+.copy-btn.copied { border-color: var(--green); color: var(--green); }
+
+/* History */
+.history-item {
+  padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--border);
+  background: var(--surface); margin-bottom: 8px; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.history-item:hover { border-color: var(--accent); }
+.history-item .name { font-weight: 500; }
+.history-item .date { font-size: 12px; color: var(--text2); }
+
+/* Loading */
+.loading { text-align: center; padding: 40px; color: var(--text2); }
+.spinner { width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Split view (desktop) */
+@media (min-width: 768px) {
+  .app { flex-direction: row; }
+  .sidebar { width: 420px; border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+  .main-panel { flex: 1; display: flex; flex-direction: column; }
+  .content { padding: 24px; }
+  .field textarea { min-height: 100px; }
+}
+
+/* Settings */
+.setting-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.setting-row:last-child { border-bottom: none; }
+.setting-label { font-size: 14px; }
+.setting-value { font-size: 13px; color: var(--text2); }
+
+/* Empty state */
+.empty { text-align: center; padding: 60px 20px; color: var(--text2); }
+.empty .icon { font-size: 48px; margin-bottom: 16px; }
+.empty p { font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="app" x-data="app()" x-init="init()">
+  <!-- Desktop: sidebar -->
+  <div class="sidebar">
+    <div class="header">
+      <h1><span>Avito</span>-заполнятор</h1>
+      <button class="btn btn-sm btn-secondary" @click="showSettings = !showSettings">⚙️</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab" :class="{ active: tab === 'generate' }" @click="tab = 'generate'">Генератор</button>
+      <button class="tab" :class="{ active: tab === 'history' }" @click="tab = 'history'">История</button>
+      <button class="tab" :class="{ active: tab === 'settings' }" @click="tab = 'settings'">Настройки</button>
+    </div>
+
+    <div class="content">
+      <!-- Generate panel -->
+      <div class="panel" :class="{ active: tab === 'generate' }">
+        <div class="field">
+          <label>Что продаёте/сдаёте/предлагаете?</label>
+          <textarea x-model="input.text" placeholder="колёса R17, репетитор по математике, квартира 2-комн...." @keydown.enter.ctrl="generate()"></textarea>
+        </div>
+
+        <div class="field">
+          <label>Категория</label>
+          <div class="radio-group">
+            <label><input type="radio" name="cat" value="продажа" x-model="input.category"><span>Продажа</span></label>
+            <label><input type="radio" name="cat" value="услуги" x-model="input.category"><span>Услуги</span></label>
+            <label><input type="radio" name="cat" value="аренда" x-model="input.category"><span>Аренда</span></label>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px;">
+          <div class="field" style="flex: 1;">
+            <label>Цена (руб.)</label>
+            <input type="text" x-model="input.price" placeholder="47000">
+          </div>
+          <div class="field" style="flex: 1;">
+            <label>Город</label>
+            <input type="text" x-model="input.city" placeholder="Москва">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Контакты</label>
+          <input type="text" x-model="input.contacts" placeholder="+7 999 123-45-67">
+        </div>
+
+        <button class="btn btn-primary" @click="generate()" :disabled="loading || !input.text.trim()">
+          <template x-if="loading"><span class="spinner" style="width:18px;height:18px;border-width:2px;margin:0"></span></template>
+          <span x-text="loading ? 'Генерирую...' : 'Сгенерировать'"></span>
+        </button>
+
+        <div style="margin-top: 8px; font-size: 12px; color: var(--text2); text-align: center;">
+          Ctrl+Enter для быстрой генерации
+        </div>
+      </div>
+
+      <!-- History panel -->
+      <div class="panel" :class="{ active: tab === 'history' }">
+        <template x-if="history.length === 0">
+          <div class="empty"><div class="icon">📋</div><p>Пока нет объявлений</p></div>
+        </template>
+        <template x-for="(item, i) in history" :key="i">
+          <div class="history-item" @click="loadHistory(item)">
+            <div>
+              <div class="name" x-text="item.title || item.text"></div>
+              <div class="date" x-text="item.date"></div>
+            </div>
+            <button class="btn btn-sm btn-secondary" @click.stop="removeHistory(i)">✕</button>
+          </div>
+        </template>
+      </div>
+
+      <!-- Settings panel -->
+      <div class="panel" :class="{ active: tab === 'settings' }">
+        <div class="result-card">
+          <h3>API</h3>
+          <div class="setting-row">
+            <span class="setting-label">LLM</span>
+            <span class="setting-value">GitHub Models (gpt-4o-mini)</span>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">AI-картинки</span>
+            <span class="setting-value">Pollinations.ai</span>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Поиск фото</span>
+            <span class="setting-value">Bing Image Search</span>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Стоимость</span>
+            <span class="setting-value" style="color: var(--green);">Бесплатно</span>
+          </div>
+        </div>
+        <div class="result-card">
+          <h3>Кеш</h3>
+          <div class="setting-row">
+            <span class="setting-label">Записей</span>
+            <span class="setting-value" x-text="cacheCount"></span>
+          </div>
+          <button class="btn btn-sm btn-secondary" style="margin-top: 8px;" @click="clearCache()">Очистить кеш</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result / Avito panel -->
+  <div class="main-panel">
+    <div class="header">
+      <h1 style="font-size: 15px; font-weight: 500; color: var(--text2);">
+        <span x-show="!result">Результат</span>
+        <span x-show="result" x-text="result?.title || ''"></span>
+      </h1>
+      <div style="display: flex; gap: 8px;" x-show="result">
+        <button class="copy-btn" :class="{ copied: copiedAll }" @click="copyAll()">
+          <span x-text="copiedAll ? '✓ Скопировано' : '📋 Копировать всё'"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- Loading -->
+      <div class="loading" x-show="loading">
+        <div class="spinner"></div>
+        <p>Генерирую объявление...</p>
+      </div>
+
+      <!-- Empty state -->
+      <div class="empty" x-show="!loading && !result">
+        <div class="icon">🚀</div>
+        <p>Введи товар или услугу и нажми «Сгенерировать»</p>
+      </div>
+
+      <!-- Result -->
+      <div x-show="result && !loading">
+        <!-- Category -->
+        <div class="result-card">
+          <h3>Категория</h3>
+          <div class="value" x-text="result?.category || '—'" style="font-weight: 600;"></div>
+        </div>
+
+        <!-- Title -->
+        <div class="result-card">
+          <h3>Заголовок <button class="copy-btn btn-sm" style="float:right" @click="copyText(result?.title)">Копировать</button></h3>
+          <div class="value title" x-text="result?.title || '—'"></div>
+        </div>
+
+        <!-- Description -->
+        <div class="result-card">
+          <h3>Описание <button class="copy-btn btn-sm" style="float:right" @click="copyText(result?.description)">Копировать</button></h3>
+          <div class="value" x-text="result?.description || '—'" style="white-space: pre-wrap;"></div>
+        </div>
+
+        <!-- Images -->
+        <div class="result-card">
+          <h3>Картинки</h3>
+          <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+            <button class="btn btn-sm btn-secondary" @click="generateImages('ai')" :disabled="imageLoading">
+              <span x-text="imageLoading === 'ai' ? 'Генерирую...' : '🎨 AI-генерация'"></span>
+            </button>
+            <button class="btn btn-sm btn-secondary" @click="generateImages('search')" :disabled="imageLoading">
+              <span x-text="imageLoading === 'search' ? 'Ищу...' : '🔍 Поиск фото'"></span>
+            </button>
+          </div>
+          <div class="images" x-show="images.length > 0">
+            <template x-for="(img, i) in images" :key="i">
+              <img :src="img" @click="openImage(img)">
+            </template>
+          </div>
+        </div>
+
+        <!-- Fields -->
+        <div class="result-card">
+          <h3>Поля для заполнения</h3>
+          <div class="value">
+            <template x-for="(field, i) in (result?.fields || [])" :key="i">
+              <div style="padding: 6px 0; border-bottom: 1px solid var(--border);">
+                <span x-text="field"></span>: ___________
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- Price recommendation -->
+        <div class="result-card" x-show="result?.price_recommendation">
+          <h3>Рекомендация по цене</h3>
+          <div class="value" x-text="result?.price_recommendation || ''"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+<script>
+function app() {
+  return {
+    tab: 'generate',
+    loading: false,
+    imageLoading: null,
+    copiedAll: false,
+    showSettings: false,
+    input: { text: '', price: '', city: '', contacts: '', category: '' },
+    result: null,
+    images: [],
+    history: [],
+    cacheCount: 0,
+
+    init() {
+      this.history = JSON.parse(localStorage.getItem('avito_history') || '[]');
+      this.updateCacheCount();
+    },
+
+    async generate() {
+      if (!this.input.text.trim() || this.loading) return;
+      this.loading = true;
+      this.result = null;
+      this.images = [];
+
+      try {
+        const params = new URLSearchParams({ text: this.input.text });
+        if (this.input.price) params.set('price', this.input.price);
+        if (this.input.city) params.set('city', this.input.city);
+        if (this.input.contacts) params.set('contacts', this.input.contacts);
+        if (this.input.category) params.set('category', this.input.category);
+
+        const resp = await fetch('/api/generate?' + params.toString());
+        const data = await resp.json();
+
+        if (data.error) {
+          alert('Ошибка: ' + data.error);
+          return;
+        }
+
+        this.result = data;
+        this.saveHistory();
+      } catch (e) {
+        alert('Ошибка соединения: ' + e.message);
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    async generateImages(mode) {
+      if (!this.result || this.imageLoading) return;
+      this.imageLoading = mode;
+      this.images = [];
+
+      try {
+        const query = this.result.image_prompts?.[0] || this.input.text;
+        const resp = await fetch(`/api/images?mode=${mode}&query=${encodeURIComponent(query)}&count=5`);
+        const data = await resp.json();
+        this.images = data.urls || [];
+      } catch (e) {
+        alert('Ошибка: ' + e.message);
+      } finally {
+        this.imageLoading = null;
+      }
+    },
+
+    copyText(text) {
+      navigator.clipboard.writeText(text || '');
+    },
+
+    async copyAll() {
+      if (!this.result) return;
+      let text = '';
+      text += `Заголовок: ${this.result.title}\n\n`;
+      text += `Описание:\n${this.result.description}\n\n`;
+      if (this.result.price_recommendation) {
+        text += `Цена: ${this.result.price_recommendation}\n`;
+      }
+      text += `\nПоля: ${(this.result.fields || []).join(', ')}`;
+      await navigator.clipboard.writeText(text);
+      this.copiedAll = true;
+      setTimeout(() => this.copiedAll = false, 2000);
+    },
+
+    saveHistory() {
+      const item = {
+        text: this.input.text,
+        title: this.result?.title,
+        date: new Date().toLocaleDateString('ru'),
+        result: this.result,
+      };
+      this.history.unshift(item);
+      if (this.history.length > 20) this.history.pop();
+      localStorage.setItem('avito_history', JSON.stringify(this.history));
+    },
+
+    loadHistory(item) {
+      this.result = item.result;
+      this.input.text = item.text;
+      this.tab = 'generate';
+    },
+
+    removeHistory(i) {
+      this.history.splice(i, 1);
+      localStorage.setItem('avito_history', JSON.stringify(this.history));
+    },
+
+    openImage(src) {
+      window.open(src, '_blank');
+    },
+
+    updateCacheCount() {
+      try {
+        const keys = Object.keys(localStorage).filter(k => k.startsWith('avito_'));
+        this.cacheCount = keys.length;
+      } catch { this.cacheCount = 0; }
+    },
+
+    clearCache() {
+      localStorage.removeItem('avito_history');
+      this.history = [];
+      this.cacheCount = 0;
+    },
+  };
+}
+</script>
+</body>
+</html>
