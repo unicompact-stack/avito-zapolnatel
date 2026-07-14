@@ -388,6 +388,89 @@
     .sync-dot.online { background: var(--green); }
     .sync-dot.offline { background: var(--yellow); }
 
+    /* === ROADMAP === */
+    .roadmap {
+      max-width: 860px;
+      margin: 0 auto 60px;
+      padding: 0 16px;
+    }
+    .roadmap h2 {
+      font-size: 1.4rem;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .roadmap-timeline {
+      position: relative;
+      padding-left: 30px;
+    }
+    .roadmap-timeline::before {
+      content: '';
+      position: absolute;
+      left: 8px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, var(--green), var(--accent), var(--purple));
+    }
+    .roadmap-item {
+      position: relative;
+      margin-bottom: 24px;
+      padding: 16px 20px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .roadmap-item::before {
+      content: '';
+      position: absolute;
+      left: -26px;
+      top: 20px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid;
+    }
+    .roadmap-item.done::before {
+      background: var(--green);
+      border-color: var(--green);
+    }
+    .roadmap-item.active::before {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 8px rgba(255,77,109,0.5);
+    }
+    .roadmap-item.todo::before {
+      background: transparent;
+      border-color: var(--text2);
+    }
+    .roadmap-phase {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text2);
+      margin-bottom: 4px;
+    }
+    .roadmap-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .roadmap-desc {
+      font-size: 0.85rem;
+      color: var(--text2);
+    }
+    .roadmap-status {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-top: 8px;
+    }
+    .status-done { background: rgba(6,214,160,0.15); color: var(--green); }
+    .status-active { background: rgba(255,77,109,0.15); color: var(--accent); }
+    .status-todo { background: rgba(255,209,102,0.15); color: var(--yellow); }
+
     footer {
       text-align: center;
       padding: 40px 20px;
@@ -1517,8 +1600,58 @@ Stop: НЕ начинай, пока я не укажу первый файл.</d
     </div>
   </div>
 
+  <!-- ===== ДОРОЖНАЯ КАРТА ===== -->
+  <div class="roadmap">
+    <h2>Дорожная карта</h2>
+    <div class="roadmap-timeline">
+
+      <div class="roadmap-item done">
+        <div class="roadmap-phase">Фаза 1</div>
+        <div class="roadmap-title">Подготовка</div>
+        <div class="roadmap-desc">Идея, архитектура, бизнес-контекст, чертёж проекта</div>
+        <span class="roadmap-status status-done">Готово (29/29)</span>
+      </div>
+
+      <div class="roadmap-item active">
+        <div class="roadmap-phase">Фаза 2</div>
+        <div class="roadmap-title">Инфраструктура</div>
+        <div class="roadmap-desc">Каркас папок, CLAUDE.md, memory/, план, оркестратор</div>
+        <span class="roadmap-status status-active">В процессе (8/9)</span>
+      </div>
+
+      <div class="roadmap-item todo">
+        <div class="roadmap-phase">Фаза 3</div>
+        <div class="roadmap-title">MVP: генератор</div>
+        <div class="roadmap-desc">CLI + определение категории + LLM + чек-лист + вывод</div>
+        <span class="roadmap-status status-todo">6 фаз в plans/</span>
+      </div>
+
+      <div class="roadmap-item todo">
+        <div class="roadmap-phase">Фаза 4</div>
+        <div class="roadmap-title">Фото-промты</div>
+        <div class="roadmap-desc">AI-генерация промтов для фото по категориям</div>
+        <span class="roadmap-status status-todo">После MVP</span>
+      </div>
+
+      <div class="roadmap-item todo">
+        <div class="roadmap-phase">Фаза 5</div>
+        <div class="roadmap-title">Парсинг конкурентов</div>
+        <div class="roadmap-desc">Playwright: ТОП-10 конкурентов, сравнение цен</div>
+        <span class="roadmap-status status-todo">Phase 2 (осторожно)</span>
+      </div>
+
+      <div class="roadmap-item todo">
+        <div class="roadmap-phase">Фаза 6</div>
+        <div class="roadmap-title">Дашборд + история</div>
+        <div class="roadmap-desc">INDEX.html: список объявлений, статистика, поиск</div>
+        <span class="roadmap-status status-todo">Когда MVP заработает</span>
+      </div>
+
+    </div>
+  </div>
+
   <footer>
-    СмыслоКод чек-лист · 7 инструкций · 2026
+    Avito-заполнятор · Чек-лист · 37/52 · 2026
   </footer>
 
   <script>
