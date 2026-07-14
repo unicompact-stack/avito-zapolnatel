@@ -919,7 +919,7 @@ idea/
         <div class="inst-num">4</div>
         <div class="inst-info">
           <div class="inst-title">От архитектуры к первой фиче</div>
-          <div class="inst-subtitle">Каркас папок, CLAUDE.md, memory/, план, оркестратор, цикл из 5 ходов</div>
+          <div class="inst-subtitle">Каркас папок, CLAUDE.md, memory/, план (plans/), оркестратор, ретроспектива (retrospectives/)</div>
         </div>
         <span class="inst-badge badge-done">8/9</span>
         <div class="inst-toggle">▼</div>
@@ -1640,6 +1640,73 @@ Stop: НЕ начинай, пока я не укажу первый файл.</d
         <span class="roadmap-status status-todo">Когда MVP заработает</span>
       </div>
 
+    </div>
+  </div>
+
+  <!-- ===== СХЕМА ЦИКЛА ===== -->
+  <div class="roadmap" style="margin-top: 0;">
+    <h2>Цикл: от идеи до ретроспективы</h2>
+    <div style="background: var(--surface); border-radius: var(--radius); padding: 24px; border: 1px solid rgba(255,255,255,0.05); font-family: 'SF Mono', 'Consolas', monospace; font-size: 0.85rem; line-height: 2; overflow-x: auto;">
+      <div style="text-align: center; color: var(--text);">
+        <span style="color: var(--accent);">Идея</span>
+        <span style="color: var(--text2);"> → </span>
+        <span style="color: var(--blue);">Архитектура</span>
+        <span style="color: var(--text2);"> → </span>
+        <span style="color: var(--green);">Бизнес</span>
+        <span style="color: var(--text2);"> → </span>
+        <span style="color: var(--yellow);">Код</span>
+        <span style="color: var(--text2);"> → </span>
+        <span style="color: var(--purple);">Проверка</span>
+        <span style="color: var(--text2);"> → </span>
+        <span style="color: var(--accent);">Ретроспектива</span>
+      </div>
+      <div style="margin-top: 16px; color: var(--text2); font-size: 0.8rem;">
+        <div><strong style="color: var(--accent);">Идея</strong> → idea/ (11 файлов): замысел, vision, аудитория, MVP, риски</div>
+        <div><strong style="color: var(--blue);">Архитектура</strong> → architecture/ (12 файлов): чертёж, данные, стек, триггеры</div>
+        <div><strong style="color: var(--green);">Бизнес</strong> → business/ (5 файлов): аудитория, методы, шаблоны</div>
+        <div><strong style="color: var(--yellow);">Код</strong> → code/ + plans/ + CLAUDE.md: реализация по фазам</div>
+        <div><strong style="color: var(--purple);">Проверка</strong> → тесты, ревью, security review</div>
+        <div><strong style="color: var(--accent);">Ретроспектива</strong> → retrospectives/: что сработало, что в долгую память</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 5 ШАГОВ ПОСЛЕ ФИЧИ ===== -->
+  <div class="roadmap" style="margin-top: 0;">
+    <h2>5 шагов после каждой фичи</h2>
+    <div style="background: var(--surface); border-radius: var(--radius); padding: 24px; border: 1px solid rgba(255,255,255,0.05);">
+      <ol style="margin: 0; padding-left: 20px; color: var(--text2); font-size: 0.9rem; line-height: 2;">
+        <li>Найди ошибки → докажи → реши</li>
+        <li>Что упустили → докажи</li>
+        <li>Это РЕАЛЬНО проблема нашего проекта?</li>
+        <li>Свежий взгляд после правок</li>
+        <li>Security review (опасная тройка: личные данные + чужой контент + отправка наружу)</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ===== СВЯЗИ МЕЖДУ ПАПКАМИ ===== -->
+  <div class="roadmap" style="margin-top: 0;">
+    <h2>Связи между папками</h2>
+    <div style="background: var(--surface); border-radius: var(--radius); padding: 24px; border: 1px solid rgba(255,255,255,0.05); font-size: 0.9rem; color: var(--text2); line-height: 1.8;">
+      <div><strong style="color: var(--text);">idea/</strong> → определяет <strong style="color: var(--blue);">architecture/</strong> (что делаем → как делаем)</div>
+      <div><strong style="color: var(--blue);">architecture/</strong> → определяет <strong style="color: var(--yellow);">code/</strong> (чертёж → реализация)</div>
+      <div><strong style="color: var(--green);">business/</strong> → связывает <strong style="color: var(--accent);">ai-clone/</strong> (что мы делаем → как ТЫ управляешь)</div>
+      <div><strong style="color: var(--yellow);">code/</strong> → ссылается на <strong style="color: var(--blue);">architecture/</strong> (код следует чертежу)</div>
+      <div><strong style="color: var(--purple);">plans/</strong> → управляют <strong style="color: var(--yellow);">code/</strong> (один план = одна фича)</div>
+      <div><strong style="color: var(--accent);">retrospectives/</strong> → обновляют <strong style="color: var(--text);">memory/</strong> (опыт → правила)</div>
+    </div>
+  </div>
+
+  <!-- ===== КАК ОБНОВЛЯТЬ ИНСТРУКЦИЮ ===== -->
+  <div class="roadmap" style="margin-top: 0;">
+    <h2>Как обновлять инструкцию</h2>
+    <div style="background: var(--surface); border-radius: var(--radius); padding: 24px; border: 1px solid rgba(255,255,255,0.05); font-size: 0.9rem; color: var(--text2); line-height: 1.8;">
+      <div>1. После ретроспективы — обнови <strong style="color: var(--text);">checklist-state.json</strong> (галочки)</div>
+      <div>2. Если появились новые правила — добавь в <strong style="color: var(--accent);">memory/feedback/</strong></div>
+      <div>3. Если изменилась структура — обнови <strong style="color: var(--blue);">architecture/INDEX.md</strong></div>
+      <div>4. Если добавился метод — обнови <strong style="color: var(--green);">business/methods/</strong></div>
+      <div>5. Чек-лист HTML обновляй вручную или через агента</div>
     </div>
   </div>
 
