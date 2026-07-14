@@ -9,6 +9,7 @@ avito_generator.py — LLM-генератор объявлений для Avito
     python avito_generator.py --interactive
 """
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -68,6 +69,96 @@ def cache_set(text: str, kwargs: dict, result: dict):
         json.dumps({"ts": time.time(), "result": result}, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
+
+
+# === PARSE PHOTO ===
+
+def encode_image(image_path: str) -> str:
+    """Кодирует изображение в base64."""
+    with open(image_path, "rb") as f:
+        return base64.b64encode(f.read()).decode("utf-8")
+
+
+def get_mime_type(image_path: str) -> str:
+    """Определяет MIME-тип по расширению."""
+    ext = Path(image_path).suffix.lower()
+    mime_map = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+    return mime_map.get(ext, "image/jpeg")
+
+
+def parse_photo(image_path: str) -> dict:
+    """
+    Парсит фото товара через Vision API.
+    Возвращает извлечённые характеристики.
+    """
+    if not GITHUB_TOKEN:
+        print("⚠️  GITHUB_TOKEN не найден — пропускаем парсинг фото", file=sys.stderr)
+        return {}
+
+    image_path = str(Path(image_path).resolve())
+    if not Path(image_path).exists():
+        print(f"⚠️  Файл не найден: {image_path}", file=sys.stderr)
+        return {}
+
+    print(f"📷 Анализирую фото: {Path(image_path).name}...")
+
+    base64_image = encode_image(image_path)
+    mime_type = get_mime_type(image_path)
+
+    headers = {
+        "Authorization": f"Bearer {GITHUB_TOKEN}",
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "model": "gpt-4o",
+        "messages": [
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": (
+                            "Проанализируй фото товара для продажи на Авито. "
+                            "Извлеки ВСЕ видимые характеристики.\n\n"
+                            "Ответ СТРОГО в JSON:\n"
+                            "{\n"
+                            '  "category": "продажа|услуги|аренда",\n'
+                            '  "item_name": "название товара",\n'
+                            '  "brand": "марка (если видно)",\n'
+                            '  "model": "модель (если видно)",\n'
+                            '  "condition": "состояние: новое/б/у/отличное/хорошее/удовлетворительное",\n'
+                            '  "specs": ["характеристика1", "характеристика2", ...],\n'
+                            '  "defects": ["дефект1", ...] или [],\n'
+                            '  "color": "цвет",\n'
+                            '  "dimensions": "размеры если видно"\n'
+                            "}"
+                        ),
+                    },
+                    {
+                        "type": "image_url",
+                        "image_url": {"url": f"data:{mime_type};base64,{base64_image}"},
+                    },
+                ],
+            }
+        ],
+        "max_tokens": 500,
+    }
+
+    try:
+        resp = requests.post(GITHUB_MODELS_URL, headers=headers, json=payload, timeout=30)
+        resp.raise_for_status()
+        data = resp.json()
+        raw = data["choices"][0]["message"]["content"]
+
+        json_match = re.search(r"\{[\s\S]*\}", raw)
+        if json_match:
+            result = json.loads(json_match.group())
+            print(f"✅ Найдено: {result.get('item_name', '?')}, {result.get('brand', '?')}")
+            return result
+    except Exception as e:
+        print(f"⚠️  Ошибка парсинга фото: {e}", file=sys.stderr)
+
+    return {}
 
 
 # === RATE LIMITING ===
@@ -146,6 +237,29 @@ def load_expert_prompt() -> str:
 
 def build_user_message(text: str, **kwargs) -> str:
     parts = [f"Создай объявление для Авито: {text}"]
+
+    # Добавляем характеристики из фото (если есть)
+    photo_data = kwargs.get("photo_data")
+    if photo_data:
+        parts.append("\n--- Характеристики из фото ---")
+        if photo_data.get("item_name"):
+            parts.append(f"Товар: {photo_data['item_name']}")
+        if photo_data.get("brand"):
+            parts.append(f"Марка: {photo_data['brand']}")
+        if photo_data.get("model"):
+            parts.append(f"Модель: {photo_data['model']}")
+        if photo_data.get("condition"):
+            parts.append(f"Состояние: {photo_data['condition']}")
+        if photo_data.get("color"):
+            parts.append(f"Цвет: {photo_data['color']}")
+        if photo_data.get("dimensions"):
+            parts.append(f"Размеры: {photo_data['dimensions']}")
+        if photo_data.get("specs"):
+            parts.append(f"Характеристики: {', '.join(photo_data['specs'])}")
+        if photo_data.get("defects"):
+            parts.append(f"Дефекты: {', '.join(photo_data['defects'])}")
+        parts.append("--- Конец характеристик ---\n")
+
     if kwargs.get("price"):
         parts.append(f"Цена: {kwargs['price']} руб.")
     if kwargs.get("city"):
@@ -369,6 +483,7 @@ def main():
     parser.add_argument("--price", help="Цена в рублях")
     parser.add_argument("--city", help="Город")
     parser.add_argument("--contacts", help="Контакты")
+    parser.add_argument("--photo", "-p", help="Путь к фото товара (для извлечения характеристик)")
     parser.add_argument("--no-save", action="store_true", help="Не сохранять в файл")
 
     args = parser.parse_args()
@@ -389,6 +504,16 @@ def main():
         kwargs["contacts"] = args.contacts
     if args.category:
         kwargs["category"] = args.category
+
+    # Парсим фото если указано
+    if args.photo:
+        photo_data = parse_photo(args.photo)
+        if photo_data:
+            kwargs["photo_data"] = photo_data
+            # Автоопределение категории из фото
+            if not args.category and photo_data.get("category"):
+                kwargs["category"] = photo_data["category"]
+                print(f"📷 Категория из фото: {photo_data['category']}")
 
     print("Генерирую через LLM...")
     result = generate(args.text, **kwargs)
