@@ -107,7 +107,8 @@ class AvitoHandler(SimpleHTTPRequestHandler):
 
 
 def main():
-    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
+    import os
+    port = int(os.environ.get("PORT", sys.argv[1] if len(sys.argv) > 1 else 8080))
     server = HTTPServer(("0.0.0.0", port), AvitoHandler)
     print(f"🚀 Avito-заполнятор запущен:")
     print(f"   http://localhost:{port}")
