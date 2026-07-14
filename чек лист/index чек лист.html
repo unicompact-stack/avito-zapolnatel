@@ -493,7 +493,7 @@
   </div>
 
   <div class="progress-wrap">
-    <div class="progress-text">Прогресс: <strong id="progressText">39 / 52</strong></div>
+    <div class="progress-text">Прогресс: <strong id="progressText">47 / 52</strong></div>
     <div class="progress-track"><div class="progress-fill" id="progressFill" style="width: 0%"></div></div>
   </div>
 
@@ -921,7 +921,7 @@ idea/
           <div class="inst-title">От архитектуры к первой фиче</div>
           <div class="inst-subtitle">Каркас папок, CLAUDE.md, memory/, план (plans/), оркестратор, ретроспектива (retrospectives/)</div>
         </div>
-        <span class="inst-badge badge-done">8/9</span>
+        <span class="inst-badge badge-done">9/9</span>
         <div class="inst-toggle">▼</div>
       </div>
       <div class="inst-body">
@@ -970,8 +970,8 @@ idea/
               <div><div class="step-text">Реализовать MVP (code/)</div><div class="step-desc">agent.py, tools.py, timer.py, vk_handler.py, prompts.py — написаны</div></div>
               <span class="step-time">~120 мин</span>
             </li>
-            <li class="step-item">
-              <input type="checkbox" class="step-check" data-group="i4">
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i4">
               <div><div class="step-text">Push + ретроспектива</div><div class="step-desc">Коммит, ретроспектива по шаблону</div></div>
               <span class="step-time">~15 мин</span>
             </li>
@@ -984,7 +984,7 @@ idea/
               <li>retrospectives/TEMPLATE.md — есть ✅</li>
               <li>plans/ с планом первой фичи — есть ✅</li>
               <li>Окно-оркестратор — есть ✅</li>
-              <li>Осталось: push + ретроспектива</li>
+              <li>Инструкция 4 полностью завершена ✅</li>
             </ul>
           </div>
 
@@ -1354,7 +1354,7 @@ Stop: НЕ начинай, пока я не укажу первый файл.</d
           <div class="inst-title">Claude Design + папка бизнес</div>
           <div class="inst-subtitle">Дизайн-система, прототипы, HTML-презентации, методы, викилинки, смыслы конкурентов</div>
         </div>
-        <span class="inst-badge badge-todo">2/10</span>
+        <span class="inst-badge badge-todo">5/10</span>
         <div class="inst-toggle">▼</div>
       </div>
       <div class="inst-body">
@@ -1398,8 +1398,8 @@ Stop: НЕ начинай, пока я не укажу первый файл.</d
               <div><div class="step-text">Создать бизнес/методы/ с первым методом</div><div class="step-desc">Метод-файл = повторяющееся действие → AI делает по шаблону</div></div>
               <span class="step-time">~30 мин</span>
             </li>
-            <li class="step-item">
-              <input type="checkbox" class="step-check" data-group="i7">
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i7">
               <div><div class="step-text">Собрать смыслы конкурентов из отзывов</div><div class="step-desc">business/marketing/utp.md — что говорят клиенты конкурентов</div></div>
               <span class="step-time">~30 мин</span>
             </li>
@@ -1408,13 +1408,13 @@ Stop: НЕ начинай, пока я не укажу первый файл.</d
               <div><div class="step-text">Викилинки между всеми файлами бизнеса</div><div class="step-desc">AI бегает по ссылкам, а не скармливает всю папку (500к+ строк)</div></div>
               <span class="step-time">~15 мин</span>
             </li>
-            <li class="step-item">
-              <input type="checkbox" class="step-check" data-group="i7">
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i7">
               <div><div class="step-text">Собрать первый артефакт по методу</div><div class="step-desc">"Собери лендинг по методу" → AI сам находит смыслы, собирает</div></div>
               <span class="step-time">~20 мин</span>
             </li>
-            <li class="step-item">
-              <input type="checkbox" class="step-check" data-group="i7">
+            <li class="step-item done">
+              <input type="checkbox" class="step-check" checked data-group="i7">
               <div><div class="step-text">Добавить лог использования в метод-файл</div><div class="step-desc">После сборки: что сработало, что переделали</div></div>
               <span class="step-time">~5 мин</span>
             </li>
@@ -1423,10 +1423,11 @@ Stop: НЕ начинай, пока я не укажу первый файл.</d
           <div class="result-box">
             <h4>Результат</h4>
             <ul>
-              <li>business/ — граф знаний, а не свалка</li>
-              <li>Метод-файлы для повторяющихся артефактов</li>
-              <li>Смыслы конкурентов из отзывов</li>
-              <li>AI собирает по методу без повторных вопросов</li>
+              <li>business/ — граф знаний с викилинками ✅</li>
+              <li>Метод avito-listing готов и протестирован ✅</li>
+              <li>Боли конкурентов собраны ✅</li>
+              <li>Тестовый артефакт создан ✅</li>
+              <li>Осталось: дизайн-система (не нужна для CLI)</li>
             </ul>
           </div>
 
@@ -1612,11 +1613,11 @@ Stop: НЕ начинай, пока я не укажу первый файл.</d
         <span class="roadmap-status status-done">Готово (29/29)</span>
       </div>
 
-      <div class="roadmap-item active">
+      <div class="roadmap-item done">
         <div class="roadmap-phase">Фаза 2</div>
         <div class="roadmap-title">Инфраструктура</div>
         <div class="roadmap-desc">Каркас папок, CLAUDE.md, memory/, план, оркестратор</div>
-        <span class="roadmap-status status-active">В процессе (8/9)</span>
+        <span class="roadmap-status status-done">Готово (9/9)</span>
       </div>
 
       <div class="roadmap-item todo">
