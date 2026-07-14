@@ -35,6 +35,8 @@ load_dotenv(PROJECT_DIR.parent / "BossYoki" / ".env")
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 GITHUB_MODELS_URL = "https://models.inference.ai.azure.com/chat/completions"
 MODEL = "gpt-4o-mini"
+RATE_LIMIT = 50  # máximo запросов в час
+RATE_FILE = CACHE_DIR / "rate_limit.json"
 
 
 # === CACHE ===
@@ -66,6 +68,32 @@ def cache_set(text: str, kwargs: dict, result: dict):
         json.dumps({"ts": time.time(), "result": result}, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
+
+
+# === RATE LIMITING ===
+
+def check_rate_limit() -> bool:
+    """Проверяет лимит 50 запросов в час. Возвращает True если можно делать запрос."""
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    now = time.time()
+    hour_ago = now - 3600
+
+    if RATE_FILE.exists():
+        try:
+            data = json.loads(RATE_FILE.read_text(encoding="utf-8"))
+            timestamps = [t for t in data.get("timestamps", []) if t > hour_ago]
+            if len(timestamps) >= RATE_LIMIT:
+                print(f"⚠️  Лимит {RATE_LIMIT} запросов в час. Подожди.", file=sys.stderr)
+                return False
+            data["timestamps"] = timestamps
+        except (json.JSONDecodeError, KeyError):
+            data = {"timestamps": []}
+    else:
+        data = {"timestamps": []}
+
+    data["timestamps"].append(now)
+    RATE_FILE.write_text(json.dumps(data), encoding="utf-8")
+    return True
 
 
 # === FALLBACK: regex-генератор (если LLM упал) ===
@@ -266,7 +294,11 @@ def generate(user_input: str, **kwargs) -> dict:
         print("📦 Из кеша")
         return cached
 
-    # 2. Try LLM
+    # 2. Check rate limit
+    if not check_rate_limit():
+        return regex_fallback(user_input, **kwargs)
+
+    # 3. Try LLM
     try:
         system_prompt = load_expert_prompt()
         user_message = build_user_message(user_input, **kwargs)
