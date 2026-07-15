@@ -169,6 +169,35 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--tex
           <input type="text" x-model="input.contacts" placeholder="+7 999 123-45-67">
         </div>
 
+        <div class="field">
+          <label>Фото товара (необязательно — AI извлечёт характеристики)</label>
+          <div style="position: relative;">
+            <input type="file" accept="image/*" @change="handlePhoto($event)" style="display: none;" x-ref="photoInput">
+            <div @click="$refs.photoInput.click()" style="padding: 20px; border: 2px dashed var(--border); border-radius: var(--radius); text-align: center; cursor: pointer; transition: border-color 0.2s;"
+                 @dragover.prevent="$event.target.closest('.field').querySelector('div').style.borderColor='var(--accent)'"
+                 @dragleave="$event.target.closest('.field').querySelector('div').style.borderColor='var(--border)'"
+                 @drop.prevent="handlePhotoDrop($event)">
+              <template x-if="!photoPreview">
+                <div>
+                  <div style="font-size: 24px; margin-bottom: 8px;">📷</div>
+                  <div style="font-size: 13px; color: var(--text2);">Нажми или перетащи фото</div>
+                </div>
+              </template>
+              <template x-if="photoPreview">
+                <div style="display: flex; align-items: center; gap: 12px; text-align: left;">
+                  <img :src="photoPreview" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                  <div>
+                    <div style="font-size: 13px; font-weight: 500;" x-text="photoName"></div>
+                    <div style="font-size: 12px; color: var(--green);" x-show="photoData">✅ Характеристики извлечены</div>
+                    <div style="font-size: 12px; color: var(--yellow);" x-show="!photoData && photoLoading">⏳ Анализирую...</div>
+                    <div style="font-size: 11px; color: var(--text2); cursor: pointer; margin-top: 4px;" @click.stop="clearPhoto()">Удалить</div>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+
         <button class="btn btn-primary" @click="generate()" :disabled="loading || !input.text.trim()">
           <template x-if="loading"><span class="spinner" style="width:18px;height:18px;border-width:2px;margin:0"></span></template>
           <span x-text="loading ? 'Генерирую...' : 'Сгенерировать'"></span>
@@ -329,10 +358,60 @@ function app() {
     images: [],
     history: [],
     cacheCount: 0,
+    photoPreview: null,
+    photoName: '',
+    photoData: null,
+    photoLoading: false,
+    photoFile: null,
 
     init() {
       this.history = JSON.parse(localStorage.getItem('avito_history') || '[]');
       this.updateCacheCount();
+    },
+
+    handlePhoto(event) {
+      const file = event.target.files[0];
+      if (file) this.uploadPhoto(file);
+    },
+
+    handlePhotoDrop(event) {
+      const file = event.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) this.uploadPhoto(file);
+    },
+
+    async uploadPhoto(file) {
+      this.photoFile = file;
+      this.photoName = file.name;
+      this.photoPreview = URL.createObjectURL(file);
+      this.photoData = null;
+      this.photoLoading = true;
+
+      const formData = new FormData();
+      formData.append('photo', file);
+
+      try {
+        const resp = await fetch('/api/parse-photo', { method: 'POST', body: formData });
+        this.photoData = await resp.json();
+        if (this.photoData.item_name && !this.input.text) {
+          this.input.text = this.photoData.item_name;
+        }
+        if (this.photoData.category && !this.input.category) {
+          this.input.category = this.photoData.category;
+        }
+      } catch (e) {
+        console.error('Photo parse error:', e);
+        this.photoData = { error: e.message };
+      } finally {
+        this.photoLoading = false;
+      }
+    },
+
+    clearPhoto() {
+      this.photoPreview = null;
+      this.photoName = '';
+      this.photoData = null;
+      this.photoFile = null;
+      if (this.$refs.photoInput) this.$refs.photoInput.value = '';
     },
 
     async generate() {
@@ -347,6 +426,9 @@ function app() {
         if (this.input.city) params.set('city', this.input.city);
         if (this.input.contacts) params.set('contacts', this.input.contacts);
         if (this.input.category) params.set('category', this.input.category);
+        if (this.photoData && !this.photoData.error) {
+          params.set('photo_data', JSON.stringify(this.photoData));
+        }
 
         const resp = await fetch('/api/generate?' + params.toString());
         const data = await resp.json();

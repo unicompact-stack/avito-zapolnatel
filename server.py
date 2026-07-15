@@ -6,6 +6,7 @@ server.py — API-сервер для Avito-заполнятора
 """
 import json
 import sys
+import tempfile
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
@@ -15,7 +16,7 @@ CODE_DIR = BASE_DIR / "code"
 
 # Import generator functions
 sys.path.insert(0, str(CODE_DIR))
-from avito_generator import generate, format_output, save_output
+from avito_generator import generate, format_output, save_output, parse_photo
 from avito_images import search_and_download, generate_image, IMAGES_DIR
 
 
@@ -46,8 +47,56 @@ class AvitoHandler(SimpleHTTPRequestHandler):
             length = int(self.headers.get("Content-Length", 0))
             body = json.loads(self.rfile.read(length)) if length else {}
             self._handle_generate({k: [v] for k, v in body.items()})
+        elif path == "/api/parse-photo":
+            self._handle_parse_photo()
         else:
             self.send_error(404)
+
+    def _handle_parse_photo(self):
+        content_type = self.headers.get("Content-Type", "")
+        if "multipart/form-data" not in content_type:
+            self._json({"error": "Expected multipart/form-data"}, 400)
+            return
+
+        # Read multipart data
+        boundary = content_type.split("boundary=")[1].encode()
+        content_length = int(self.headers.get("Content-Length", 0))
+        body = self.rfile.read(content_length)
+
+        # Extract file from multipart
+        parts = body.split(b"--" + boundary)
+        for part in parts:
+            if b"filename=" in part:
+                # Get filename
+                header_end = part.find(b"\r\n\r\n")
+                if header_end == -1:
+                    continue
+                header = part[:header_end].decode(errors="ignore")
+                filename = "upload.jpg"
+                for token in header.split(";"):
+                    if "filename=" in token:
+                        filename = token.split("filename=")[1].strip('" \r\n')
+                        break
+
+                # Get file data
+                file_data = part[header_end + 4:]
+                if file_data.endswith(b"\r\n"):
+                    file_data = file_data[:-2]
+
+                # Save to temp file
+                suffix = Path(filename).suffix or ".jpg"
+                with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+                    tmp.write(file_data)
+                    tmp_path = tmp.name
+
+                try:
+                    result = parse_photo(tmp_path)
+                    self._json(result)
+                finally:
+                    Path(tmp_path).unlink(missing_ok=True)
+                return
+
+        self._json({"error": "No file uploaded"}, 400)
 
     def _handle_generate(self, params):
         text = params.get("text", [""])[0]
@@ -60,6 +109,14 @@ class AvitoHandler(SimpleHTTPRequestHandler):
             val = params.get(key, [""])[0]
             if val:
                 kwargs[key] = val
+
+        # Handle photo_data from frontend
+        photo_data_str = params.get("photo_data", [""])[0]
+        if photo_data_str:
+            try:
+                kwargs["photo_data"] = json.loads(photo_data_str)
+            except json.JSONDecodeError:
+                pass
 
         try:
             result = generate(text, **kwargs)
