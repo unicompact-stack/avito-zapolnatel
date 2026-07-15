@@ -18,6 +18,7 @@ CODE_DIR = BASE_DIR / "code"
 sys.path.insert(0, str(CODE_DIR))
 from avito_generator import generate, format_output, save_output, parse_photo
 from avito_images import search_and_download, generate_image, IMAGES_DIR
+from avito_checker import parse_avito_listing
 
 
 class AvitoHandler(SimpleHTTPRequestHandler):
@@ -49,8 +50,28 @@ class AvitoHandler(SimpleHTTPRequestHandler):
             self._handle_generate({k: [v] for k, v in body.items()})
         elif path == "/api/parse-photo":
             self._handle_parse_photo()
+        elif path == "/api/parse-url":
+            length = int(self.headers.get("Content-Length", 0))
+            body = json.loads(self.rfile.read(length)) if length else {}
+            self._handle_parse_url(body)
         else:
             self.send_error(404)
+
+    def _handle_parse_url(self, body):
+        url = body.get("url", "")
+        if not url:
+            self._json({"error": "url is required"}, 400)
+            return
+
+        if "avito.ru" not in url:
+            self._json({"error": "Только ссылки на Авито"}, 400)
+            return
+
+        try:
+            result = parse_avito_listing(url)
+            self._json(result)
+        except Exception as e:
+            self._json({"error": str(e)}, 500)
 
     def _handle_parse_photo(self):
         content_type = self.headers.get("Content-Type", "")
@@ -115,6 +136,14 @@ class AvitoHandler(SimpleHTTPRequestHandler):
         if photo_data_str:
             try:
                 kwargs["photo_data"] = json.loads(photo_data_str)
+            except json.JSONDecodeError:
+                pass
+
+        # Handle ref_data from frontend
+        ref_data_str = params.get("ref_data", [""])[0]
+        if ref_data_str:
+            try:
+                kwargs["ref_data"] = json.loads(ref_data_str)
             except json.JSONDecodeError:
                 pass
 

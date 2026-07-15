@@ -266,5 +266,90 @@ def main():
         parser.print_help()
 
 
+def parse_avito_listing(url: str) -> dict:
+    """Парсит конкретное объявление на Авито по ссылке."""
+    check_lock()
+    rate_limit()
+
+    result = {
+        "url": url,
+        "title": "",
+        "description": "",
+        "price": "",
+        "specs": [],
+        "images": [],
+    }
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        context = browser.new_context(
+            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            viewport={"width": 1920, "height": 1080},
+        )
+        page = context.new_page()
+
+        try:
+            page.goto(url, timeout=30000)
+            page.wait_for_load_state("domcontentloaded")
+
+            if detect_captcha(page):
+                print("⚠️ CAPTCHA — не могу спарсить", file=sys.stderr)
+                browser.close()
+                return result
+
+            # Title
+            try:
+                title_el = page.locator("[data-marker='item-view/item-title']")
+                if title_el.count() > 0:
+                    result["title"] = title_el.inner_text().strip()
+            except Exception:
+                pass
+
+            # Price
+            try:
+                price_el = page.locator("[data-marker='item-view/item-price']")
+                if price_el.count() > 0:
+                    result["price"] = price_el.inner_text().strip()
+            except Exception:
+                pass
+
+            # Description
+            try:
+                desc_el = page.locator("[data-marker='item-view/item-description']")
+                if desc_el.count() > 0:
+                    result["description"] = desc_el.inner_text().strip()
+            except Exception:
+                pass
+
+            # Specs (характеристики)
+            try:
+                spec_rows = page.locator("[data-marker='item-view/item-params'] tr, [data-marker='item-view/item-params'] li").all()
+                for row in spec_rows:
+                    text = row.inner_text().strip()
+                    if text and ":" in text:
+                        result["specs"].append(text)
+            except Exception:
+                pass
+
+            # Images
+            try:
+                img_els = page.locator("[data-marker='item-view-image'] img, .image-gallery-zoom img").all()
+                for img in img_els[:5]:
+                    src = img.get_attribute("src")
+                    if src:
+                        result["images"].append(src)
+            except Exception:
+                pass
+
+        except PwTimeout:
+            print("⚠️ Таймаут", file=sys.stderr)
+        except Exception as e:
+            print(f"⚠️ Ошибка: {e}", file=sys.stderr)
+        finally:
+            browser.close()
+
+    return result
+
+
 if __name__ == "__main__":
     main()

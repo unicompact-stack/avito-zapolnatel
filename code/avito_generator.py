@@ -260,6 +260,17 @@ def build_user_message(text: str, **kwargs) -> str:
             parts.append(f"Дефекты: {', '.join(photo_data['defects'])}")
         parts.append("--- Конец характеристик ---\n")
 
+    # Добавляем референс (если есть)
+    ref_data = kwargs.get("ref_data")
+    if ref_data:
+        parts.append("\n--- Референс (образец объявления) ---")
+        parts.append(f"Заголовок образца: {ref_data.get('title', '—')}")
+        parts.append(f"Описание образца: {ref_data.get('description', '—')[:500]}")
+        if ref_data.get("specs"):
+            parts.append(f"Характеристики образца: {', '.join(ref_data['specs'][:10])}")
+        parts.append("Сделай объявление в ПОХОЖЕМ СТИЛЕ, но с характеристиками ТОВАРА ПОКУПАТЕЛЯ.")
+        parts.append("--- Конец референса ---\n")
+
     if kwargs.get("price"):
         parts.append(f"Цена: {kwargs['price']} руб.")
     if kwargs.get("city"):
