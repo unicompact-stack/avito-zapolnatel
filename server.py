@@ -32,6 +32,9 @@ class AvitoHandler(SimpleHTTPRequestHandler):
             self._handle_generate(params)
         elif path == "/api/images":
             self._handle_images(params)
+        elif path == "/" or path == "":
+            self.path = "/app.html"
+            super().do_GET()
         else:
             super().do_GET()
 
